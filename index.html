@@ -315,6 +315,37 @@
       animation: screenShake 0.28s ease-in-out;
     }
 
+    /* Hiệu ứng nhảy điểm: phình to và trở lại bình thường ngay tức thì */
+    @keyframes scorePop {
+      0% { transform: scale(1); }
+      35% {
+        transform: scale(1.42);
+        color: #fde047;
+        text-shadow: 0 0 14px rgba(250, 204, 21, 0.9);
+      }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes scorePopBig {
+      0% { transform: scale(1); }
+      30% {
+        transform: scale(1.65);
+        color: #f472b6;
+        text-shadow: 0 0 20px rgba(244, 114, 182, 1), 0 0 10px rgba(253, 224, 71, 0.95);
+      }
+      100% { transform: scale(1); }
+    }
+
+    .score-pop {
+      display: inline-block;
+      animation: scorePop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .score-pop-big {
+      display: inline-block;
+      animation: scorePopBig 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     @keyframes floatScore {
       0% { opacity: 0; transform: translate(-50%, 10px) scale(0.6); }
       20% { opacity: 1; transform: translate(-50%, -15px) scale(1.15); }
@@ -369,7 +400,7 @@
 
     /* Thanh Hướng dẫn chơi thu gọn / mở rộng mượt mà */
     .guide-body {
-      max-height: 220px;
+      max-height: 360px;
       opacity: 1;
       overflow: hidden;
       transition: max-height 0.32s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease, margin-top 0.25s ease, padding-top 0.25s ease;
@@ -382,7 +413,7 @@
       border-top-width: 0 !important;
     }
 
-    canvas { display: block; }
+    canvas { display: block; touch-action: none; }
 
     @media (max-width: 640px) {
       .tetro-top-left { top: 7%; left: 4%; width: 84px; }
@@ -767,35 +798,77 @@
 
     <!-- MÀN HÌNH CHỌN 1 TRONG 2 TRÒ CHƠI SAU KHI BẤM PLAY -->
     <div class="mode-select-overlay" id="modeSelectOverlay">
-      <div class="w-full max-w-2xl text-center px-3">
-        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-900/70 border border-sky-400/50 text-sky-200 text-xs sm:text-sm font-bold uppercase tracking-wider mb-3 shadow-lg">
+      <div class="w-full max-w-2xl text-center px-3 max-h-[94vh] overflow-y-auto py-3">
+        <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-blue-900/70 border border-sky-400/50 text-sky-200 text-xs sm:text-sm font-bold uppercase tracking-wider mb-2 shadow-lg">
           <span>👑</span>
           <span>Toàn Lee Ji Rờờờ Arcade</span>
         </div>
-        <h2 class="font-arcade text-3xl sm:text-4xl font-extrabold text-white drop-shadow-lg mb-6">
-          CHỌN TRÒ CHƠI CỦA BẠN
+        <h2 class="font-arcade text-2xl sm:text-3xl font-extrabold text-white drop-shadow-lg mb-3">
+          CHỌN NGƯỜI CHƠI & TRÒ CHƠI
         </h2>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+        <!-- KHU VỰC HỒ SƠ NGƯỜI CHƠI HIỆN TẠI (LƯU NHIỀU NGƯỜI CHƠI) -->
+        <div class="arcade-panel rounded-3xl p-3.5 sm:p-4 mb-4 text-left border-sky-400/45 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="text-base">👤</span>
+              <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-sky-300">
+                Người chơi hiện tại:
+              </span>
+              <span id="active-player-badge" class="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-arcade font-extrabold text-xs sm:text-sm shadow">
+                Người chơi 1
+              </span>
+            </div>
+            <span class="text-[11px] text-slate-400 font-medium">
+              Tự động lưu kỷ lục riêng từng người
+            </span>
+          </div>
+
+          <!-- Ô nhập tên người chơi mới hoặc nhập lại tên cũ để tải kỷ lục -->
+          <form onsubmit="handlePlayerFormSubmit(event)" class="flex items-center gap-2 mb-2.5">
+            <input id="player-name-input" type="text" maxlength="20" placeholder="Nhập tên người chơi (VD: Toàn, Minh...)"
+              class="flex-1 min-w-0 px-3.5 py-2 rounded-xl bg-slate-950/85 border border-indigo-400/40 focus:border-sky-400 focus:outline-none text-white text-xs sm:text-sm font-semibold placeholder:text-slate-500" />
+            <button type="submit"
+              class="btn-3d px-4 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-arcade font-bold text-xs sm:text-sm shadow-md shrink-0">
+              ✓ Chọn / Lưu
+            </button>
+          </form>
+
+          <!-- Danh sách thẻ/chip chọn nhanh người chơi đã lưu -->
+          <div id="player-chips-list" class="flex flex-wrap items-center gap-1.5 mb-2.5"></div>
+
+          <!-- Bảng tổng hợp kỷ lục riêng của từng người chơi -->
+          <div class="border-t border-slate-700/70 pt-2">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                📊 Kỷ lục riêng của từng người chơi
+              </span>
+              <span id="player-count-label" class="text-[10px] text-slate-400">1 hồ sơ</span>
+            </div>
+            <div id="players-records-table" class="max-h-24 overflow-y-auto space-y-1 pr-0.5"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-5">
           <!-- Thẻ chọn Block Blast -->
           <button type="button" onclick="enterGame('blast')"
-            class="btn-3d group relative rounded-3xl p-6 text-left bg-gradient-to-br from-indigo-900/90 via-purple-900/85 to-slate-900/95 border-2 border-purple-400/50 hover:border-amber-300 shadow-[0_14px_35px_rgba(124,58,237,0.4)] transition-all">
-            <div class="flex items-center justify-between mb-4">
-              <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-pink-500 to-amber-400 flex items-center justify-center text-3xl shadow-lg group-hover:scale-110 transition-transform">
+            class="btn-3d group relative rounded-3xl p-5 text-left bg-gradient-to-br from-indigo-900/90 via-purple-900/85 to-slate-900/95 border-2 border-purple-400/50 hover:border-amber-300 shadow-[0_14px_35px_rgba(124,58,237,0.4)] transition-all">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-pink-500 to-amber-400 flex items-center justify-center text-2xl shadow-lg group-hover:scale-110 transition-transform">
                 🧩
               </div>
               <div class="px-3 py-1 rounded-xl bg-slate-950/75 border border-amber-400/40 text-right">
-                <div class="text-[10px] font-bold uppercase text-amber-400">👑 Kỷ lục</div>
+                <div class="text-[10px] font-bold uppercase text-amber-400">👑 Kỷ lục của bạn</div>
                 <div id="select-blast-best" class="font-arcade text-lg font-extrabold text-amber-300 leading-tight">0</div>
               </div>
             </div>
             <h3 class="font-arcade text-2xl sm:text-3xl font-extrabold text-white group-hover:text-amber-200 transition-colors">
               Block Blast
             </h3>
-            <p class="text-xs sm:text-sm text-slate-300 mt-1 mb-4">
+            <p class="text-xs text-slate-300 mt-1 mb-3">
               Lưới 8×8 cổ điển • Kéo thả khối gạch, ăn điểm Combo và hiệu ứng Clear sạch lưới cực đã!
             </p>
-            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-arcade font-bold text-sm shadow-md">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-arcade font-bold text-sm shadow-md">
               <span>Chơi Block Blast</span>
               <span>➔</span>
             </div>
@@ -803,23 +876,23 @@
 
           <!-- Thẻ chọn Tetris -->
           <button type="button" onclick="enterGame('tetris')"
-            class="btn-3d group relative rounded-3xl p-6 text-left bg-gradient-to-br from-sky-900/90 via-blue-900/85 to-slate-900/95 border-2 border-sky-400/50 hover:border-cyan-300 shadow-[0_14px_35px_rgba(14,165,233,0.4)] transition-all">
-            <div class="flex items-center justify-between mb-4">
-              <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-cyan-400 to-blue-600 flex items-center justify-center text-3xl shadow-lg group-hover:scale-110 transition-transform">
+            class="btn-3d group relative rounded-3xl p-5 text-left bg-gradient-to-br from-sky-900/90 via-blue-900/85 to-slate-900/95 border-2 border-sky-400/50 hover:border-cyan-300 shadow-[0_14px_35px_rgba(14,165,233,0.4)] transition-all">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-cyan-400 to-blue-600 flex items-center justify-center text-2xl shadow-lg group-hover:scale-110 transition-transform">
                 🧱
               </div>
               <div class="px-3 py-1 rounded-xl bg-slate-950/75 border border-amber-400/40 text-right">
-                <div class="text-[10px] font-bold uppercase text-amber-400">👑 Kỷ lục</div>
+                <div class="text-[10px] font-bold uppercase text-amber-400">👑 Kỷ lục của bạn</div>
                 <div id="select-tetris-best" class="font-arcade text-lg font-extrabold text-amber-300 leading-tight">0</div>
               </div>
             </div>
             <h3 class="font-arcade text-2xl sm:text-3xl font-extrabold text-white group-hover:text-cyan-200 transition-colors">
               Tetris
             </h3>
-            <p class="text-xs sm:text-sm text-slate-300 mt-1 mb-4">
-              Xếp gạch 10×20 tốc độ tăng dần • Điều khiển A/S/D/R mượt mà và thử thách phản xạ!
+            <p class="text-xs text-slate-300 mt-1 mb-3">
+              Xếp gạch 10×20 tốc độ tăng dần • Điều khiển A/S/D/R hoặc vuốt cảm ứng mượt mà!
             </p>
-            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white font-arcade font-bold text-sm shadow-md">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white font-arcade font-bold text-sm shadow-md">
               <span>Chơi Tetris</span>
               <span>➔</span>
             </div>
@@ -827,7 +900,7 @@
         </div>
 
         <button type="button" onclick="backToTitleLogo()"
-          class="mt-6 px-5 py-2 rounded-full bg-slate-900/75 hover:bg-slate-800 border border-blue-400/40 text-sky-300 text-xs font-bold tracking-wider uppercase transition">
+          class="mt-4 px-5 py-1.5 rounded-full bg-slate-900/75 hover:bg-slate-800 border border-blue-400/40 text-sky-300 text-xs font-bold tracking-wider uppercase transition">
           ← Quay lại màn hình chính
         </button>
       </div>
@@ -837,11 +910,11 @@
   <!-- ======================================================================= -->
   <!-- THANH HEADER KHI ĐANG CHƠI GAME                                         -->
   <!-- ======================================================================= -->
-  <header class="w-full max-w-4xl px-3 pt-2.5 pb-1.5 flex items-center justify-between gap-2 z-20 shrink-0">
-    <!-- Logo & Nút về màn hình chọn game -->
-    <button onclick="openModeSelectFromGame()" title="Về màn hình chọn trò chơi"
-      class="flex items-center gap-2 text-left group cursor-pointer">
-      <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-amber-400 via-pink-500 to-indigo-600 p-0.5 shadow-lg shadow-indigo-500/30 flex items-center justify-center group-hover:scale-105 transition-transform">
+  <header class="w-full max-w-4xl px-3 pt-2.5 pb-1.5 flex items-center justify-between gap-1.5 sm:gap-2 z-20 shrink-0">
+    <!-- Logo & Nút về màn hình chọn game / đổi người chơi -->
+    <button onclick="openModeSelectFromGame()" title="Đổi người chơi hoặc chế độ chơi"
+      class="flex items-center gap-2 text-left group cursor-pointer min-w-0">
+      <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-amber-400 via-pink-500 to-indigo-600 p-0.5 shadow-lg shadow-indigo-500/30 flex items-center justify-center group-hover:scale-105 transition-transform shrink-0">
         <div class="w-full h-full bg-[#12182d] rounded-[10px] grid grid-cols-2 gap-0.5 p-1.5">
           <span class="bg-rose-500 rounded-[2px]"></span>
           <span class="bg-amber-400 rounded-[2px]"></span>
@@ -849,31 +922,36 @@
           <span class="bg-sky-400 rounded-[2px]"></span>
         </div>
       </div>
-      <div class="hidden sm:block">
-        <h1 class="font-arcade text-base md:text-lg font-extrabold tracking-wide bg-gradient-to-r from-amber-300 via-pink-300 to-indigo-300 bg-clip-text text-transparent leading-none">
+      <div class="min-w-0">
+        <h1 class="hidden sm:block font-arcade text-base md:text-lg font-extrabold tracking-wide bg-gradient-to-r from-amber-300 via-pink-300 to-indigo-300 bg-clip-text text-transparent leading-none truncate">
           Toàn Lee Ji Rờờờ Arcade
         </h1>
-        <p class="text-[10px] text-slate-400 font-semibold tracking-wider uppercase mt-0.5 group-hover:text-sky-300 transition-colors">
-          ← Đổi chế độ chơi
-        </p>
+        <div class="flex items-center gap-1 mt-0.5">
+          <span class="px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-400/40 text-sky-200 font-bold text-[10px] sm:text-[11px] truncate max-w-[92px] sm:max-w-[140px]">
+            👤 <span id="header-player-name">Người chơi 1</span>
+          </span>
+          <span class="hidden md:inline text-[10px] text-slate-400 font-semibold group-hover:text-amber-300 transition-colors">
+            (Đổi)
+          </span>
+        </div>
       </div>
     </button>
 
     <!-- Tab Chuyển Chế Độ Chơi -->
-    <div class="arcade-panel p-1 rounded-2xl flex items-center gap-1 shadow-inner">
+    <div class="arcade-panel p-1 rounded-2xl flex items-center gap-1 shadow-inner shrink-0">
       <button id="tab-blast" onclick="switchMode('blast')"
-        class="btn-3d px-3 sm:px-5 py-1.5 sm:py-2 rounded-xl font-arcade font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-md shadow-indigo-500/40">
+        class="btn-3d px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-xl font-arcade font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-md shadow-indigo-500/40">
         <span>🧩</span>
         <span>Block Blast</span>
       </button>
       <button id="tab-tetris" onclick="switchMode('tetris')"
-        class="btn-3d px-3 sm:px-5 py-1.5 sm:py-2 rounded-xl font-arcade font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 text-slate-300 hover:text-white">
+        class="btn-3d px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-xl font-arcade font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 text-slate-300 hover:text-white">
         <span>🧱</span>
         <span>Tetris</span>
       </button>
     </div>
 
-    <!-- Cụm nút góc phải: Tạm dừng (chỉ hiện ở Tetris), Âm thanh, Refresh -->
+    <!-- Cụm nút góc phải: Tạm dừng (chỉ hiện ở Tetris), Âm thanh & Nhạc nền, Refresh -->
     <div class="flex items-center gap-1.5 sm:gap-2">
       <!-- Nút Tạm dừng chung hàng với Refresh (hiển thị khi chơi Tetris) -->
       <button id="header-tetris-pause" onclick="toggleTetrisPause()" title="Tạm dừng / Tiếp tục (P)"
@@ -882,8 +960,8 @@
         <span id="header-pause-text" class="hidden sm:inline">Tạm dừng</span>
       </button>
 
-      <!-- Nút Bật/Tắt Âm Thanh -->
-      <button id="btn-sound" onclick="toggleSound()" title="Bật/Tắt âm thanh"
+      <!-- Nút Bật/Tắt Âm Thanh & Nhạc Nền -->
+      <button id="btn-sound" onclick="toggleSound()" title="Bật/Tắt nhạc nền & hiệu ứng âm thanh"
         class="btn-3d arcade-panel w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-sky-400 hover:border-sky-400/50 shadow-md">
         <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
@@ -913,17 +991,17 @@
         <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1">
           👑 Kỷ Lục
         </span>
-        <span id="blast-best" class="font-arcade text-lg sm:text-2xl font-bold text-amber-300 leading-tight">0</span>
+        <span id="blast-best" class="inline-block font-arcade text-lg sm:text-2xl font-bold text-amber-300 leading-tight">0</span>
       </div>
 
       <div class="arcade-panel rounded-2xl px-3 py-1.5 flex flex-col items-center justify-center border-indigo-400/40 bg-indigo-950/40">
         <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-indigo-300">Điểm Số</span>
-        <span id="blast-score" class="font-arcade text-xl sm:text-3xl font-bold text-white leading-tight">0</span>
+        <span id="blast-score" class="inline-block font-arcade text-xl sm:text-3xl font-bold text-white leading-tight">0</span>
       </div>
 
       <div class="arcade-panel rounded-2xl px-3 py-1.5 flex flex-col items-center justify-center">
         <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-pink-400">Combo</span>
-        <span id="blast-combo" class="font-arcade text-lg sm:text-2xl font-bold text-pink-300 leading-tight">x1</span>
+        <span id="blast-combo" class="inline-block font-arcade text-lg sm:text-2xl font-bold text-pink-300 leading-tight">x1</span>
       </div>
     </div>
 
@@ -935,7 +1013,7 @@
     </div>
 
     <div class="text-[11px] text-slate-400 font-medium text-center shrink-0">
-      Kéo khối gạch đặt vào lưới 8×8 • Xóa sạch toàn bộ lưới để kích hoạt pháo hoa!
+      Kéo khối gạch đặt vào lưới 8×8 • Gỡ nguy hiểm khi lưới đầy nhận thưởng Clutch +300!
     </div>
   </main>
 
@@ -947,24 +1025,24 @@
     <div class="w-full grid grid-cols-5 gap-1.5 sm:gap-2 shrink-0">
       <div class="arcade-panel rounded-xl px-1.5 py-1 flex flex-col items-center justify-center">
         <span class="text-[9px] sm:text-[11px] font-bold uppercase text-amber-400">👑 Kỷ Lục</span>
-        <span id="tetris-best" class="font-arcade text-sm sm:text-xl font-bold text-amber-300 leading-tight">0</span>
+        <span id="tetris-best" class="inline-block font-arcade text-sm sm:text-xl font-bold text-amber-300 leading-tight">0</span>
       </div>
       <div class="arcade-panel rounded-xl px-1.5 py-1 flex flex-col items-center justify-center border-indigo-400/40">
         <span class="text-[9px] sm:text-[11px] font-bold uppercase text-indigo-300">Điểm</span>
-        <span id="tetris-score" class="font-arcade text-sm sm:text-xl font-bold text-white leading-tight">0</span>
+        <span id="tetris-score" class="inline-block font-arcade text-sm sm:text-xl font-bold text-white leading-tight">0</span>
       </div>
       <div class="arcade-panel rounded-xl px-1.5 py-1 flex flex-col items-center justify-center">
         <span class="text-[9px] sm:text-[11px] font-bold uppercase text-rose-400">⚡ Tốc Độ</span>
-        <span id="tetris-speed" class="font-arcade text-sm sm:text-xl font-bold text-rose-300 leading-tight">1.00x</span>
+        <span id="tetris-speed" class="inline-block font-arcade text-sm sm:text-xl font-bold text-rose-300 leading-tight">1.00x</span>
         <span class="text-[8px] sm:text-[9px] text-slate-400 leading-none">+4%/5s (Max +50%)</span>
       </div>
       <div class="arcade-panel rounded-xl px-1.5 py-1 flex flex-col items-center justify-center">
         <span class="text-[9px] sm:text-[11px] font-bold uppercase text-emerald-400">Cấp (Lv)</span>
-        <span id="tetris-level" class="font-arcade text-sm sm:text-xl font-bold text-emerald-300 leading-tight">1</span>
+        <span id="tetris-level" class="inline-block font-arcade text-sm sm:text-xl font-bold text-emerald-300 leading-tight">1</span>
       </div>
       <div class="arcade-panel rounded-xl px-1.5 py-1 flex flex-col items-center justify-center">
         <span class="text-[9px] sm:text-[11px] font-bold uppercase text-sky-400">Hàng</span>
-        <span id="tetris-lines" class="font-arcade text-sm sm:text-xl font-bold text-sky-300 leading-tight">0</span>
+        <span id="tetris-lines" class="inline-block font-arcade text-sm sm:text-xl font-bold text-sky-300 leading-tight">0</span>
       </div>
     </div>
 
@@ -972,7 +1050,7 @@
     <div id="tetris-stage" class="relative w-full flex-1 flex items-center justify-center gap-3 sm:gap-5 my-1 overflow-hidden">
       <!-- Bàn Cờ Chính Tetris 10x20 -->
       <div class="relative h-full flex items-center justify-center">
-        <canvas id="tetris-canvas" class="rounded-2xl border-2 border-indigo-500/40 shadow-2xl shadow-indigo-950/80"></canvas>
+        <canvas id="tetris-canvas" style="touch-action: none;" class="rounded-2xl border-2 border-indigo-500/40 shadow-2xl shadow-indigo-950/80 cursor-pointer"></canvas>
 
         <!-- Lớp phủ khi Tạm Dừng (Click vào lưới hoặc bấm Tiếp tục để chơi tiếp) -->
         <div id="tetris-pause-overlay" onclick="resumeTetrisIfPaused()"
@@ -996,7 +1074,7 @@
       </div>
 
       <!-- Cột Phải: Ô Tiếp Theo (Next) & Thanh Hướng Dẫn Chơi có thể cuộn ẩn/hiện -->
-      <div class="flex flex-col items-center gap-2.5 h-full justify-start pt-1 w-32 sm:w-40">
+      <div class="flex flex-col items-center gap-2.5 h-full justify-start pt-1 w-36 sm:w-44">
         <!-- Ô Tiếp Theo -->
         <div class="arcade-panel rounded-2xl p-2.5 w-full flex flex-col items-center">
           <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-1.5">Tiếp theo</span>
@@ -1004,33 +1082,47 @@
         </div>
 
         <!-- Thanh Hướng dẫn chơi (Luôn mở sẵn, bấm vào tiêu đề để cuộn ẩn/hiện) -->
-        <div class="arcade-panel rounded-2xl p-2.5 w-full text-[11px] sm:text-xs text-slate-300">
+        <div class="arcade-panel rounded-2xl p-2.5 w-full text-[10.5px] sm:text-xs text-slate-300 overflow-y-auto max-h-[calc(100%-122px)]">
           <button type="button" onclick="toggleTetrisGuide()"
             class="w-full flex items-center justify-between font-bold text-indigo-300 hover:text-white transition-colors cursor-pointer">
             <span>📖 Hướng dẫn chơi</span>
             <span id="tetris-guide-chevron" class="text-[10px] transition-transform duration-300">▲</span>
           </button>
 
-          <div id="tetris-guide-body" class="guide-body mt-2 pt-2 border-t border-slate-700/60 space-y-1.5">
-            <div class="flex justify-between items-center">
-              <span class="text-slate-400">Trái / Phải</span>
-              <span class="px-1.5 py-0.5 rounded bg-slate-800 text-white font-bold text-[10px]">A / D</span>
+          <div id="tetris-guide-body" class="guide-body mt-2 pt-2 border-t border-slate-700/60 space-y-2">
+            <!-- Phần Bàn phím -->
+            <div class="space-y-1">
+              <div class="text-[9.5px] sm:text-[10px] font-extrabold uppercase tracking-wider text-sky-400">
+                ⌨️ Bàn phím
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-slate-400">Trái / Phải</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-800 text-white font-bold text-[10px]">A / D</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-slate-400">Rơi nhanh</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-800 text-white font-bold text-[10px]">S / ↓</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-slate-400">Xoay gạch</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-800 text-white font-bold text-[10px]">R / ↑</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-slate-400">Đặt luôn</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-800 text-white font-bold text-[10px]">Space</span>
+              </div>
             </div>
-            <div class="flex justify-between items-center">
-              <span class="text-slate-400">Rơi nhanh</span>
-              <span class="px-1.5 py-0.5 rounded bg-slate-800 text-white font-bold text-[10px]">S / ↓</span>
-            </div>
-            <div class="flex justify-between items-center">
-              <span class="text-slate-400">Xoay gạch</span>
-              <span class="px-1.5 py-0.5 rounded bg-slate-800 text-white font-bold text-[10px]">R / ↑</span>
-            </div>
-            <div class="flex justify-between items-center">
-              <span class="text-slate-400">Thả thẳng</span>
-              <span class="px-1.5 py-0.5 rounded bg-slate-800 text-white font-bold text-[10px]">Space</span>
-            </div>
-            <div class="flex justify-between items-center">
-              <span class="text-slate-400">Tạm dừng</span>
-              <span class="px-1.5 py-0.5 rounded bg-slate-800 text-white font-bold text-[10px]">P / Esc</span>
+
+            <!-- Phần Cảm ứng điện thoại -->
+            <div class="pt-1.5 border-t border-slate-700/60 space-y-1">
+              <div class="text-[9.5px] sm:text-[10px] font-extrabold uppercase tracking-wider text-amber-400">
+                📱 Cảm ứng điện thoại
+              </div>
+              <div class="text-[10px] sm:text-[11px] leading-snug text-slate-300 space-y-1">
+                <div>• <strong class="text-white">Chạm vào gạch:</strong> Xoay / đổi gạch</div>
+                <div>• <strong class="text-white">Vuốt trái / phải:</strong> Sang trái / phải</div>
+                <div>• <strong class="text-white">Vuốt xuống:</strong> Đặt gạch luôn</div>
+              </div>
             </div>
           </div>
         </div>
@@ -1058,7 +1150,7 @@
 
       <!-- Huy hiệu kỷ lục mới -->
       <div id="go-new-record-badge" class="hidden mb-4 py-1 px-3.5 rounded-full bg-amber-500/20 border border-amber-400/60 text-amber-300 text-[11px] font-extrabold uppercase tracking-wider animate-bounce">
-        🎉 Kỷ lục mới thiết lập! 🎉
+        🎉 Kỷ lục mới của <span id="go-player-name">bạn</span>! 🎉
       </div>
 
       <!-- 2 Ô Điểm Xếp Dọc: Điểm của bạn ở trên (to nổi bật) - Kỷ lục ở dưới (nhỏ hơn) -->
@@ -1071,12 +1163,12 @@
           </div>
         </div>
 
-        <!-- Ô Kỷ lục cao nhất (Ở dưới, kích thước nhỏ hơn) -->
+        <!-- Ô Kỷ lục cao nhất của riêng người chơi này (Ở dưới, kích thước nhỏ hơn) -->
         <div class="w-full bg-slate-900/80 rounded-2xl px-4 py-2.5 border border-amber-500/35 flex items-center justify-between">
-          <span class="text-[11px] uppercase font-bold text-amber-400 flex items-center gap-1">
-            <span>👑</span> Kỷ lục
+          <span class="text-[11px] uppercase font-bold text-amber-400 flex items-center gap-1 truncate pr-2">
+            <span>👑</span> <span id="go-best-label" class="truncate">Kỷ lục</span>
           </span>
-          <span id="go-best" class="font-arcade text-xl font-bold text-amber-300">
+          <span id="go-best" class="font-arcade text-xl font-bold text-amber-300 shrink-0">
             0
           </span>
         </div>
@@ -1099,24 +1191,477 @@
   <script>
     /**
      * =========================================================================
-     * 1. HỆ THỐNG ÂM THANH TỔNG HỢP (WEB AUDIO API)
+     * 1. QUẢN LÝ HỒ SƠ & KỶ LỤC RIÊNG CHO NHIỀU NGƯỜI CHƠI (LOCALSTORAGE)
+     * =========================================================================
+     */
+    const STORAGE_KEYS = {
+      playersList: 'tljr_arcade_players_v1',
+      activePlayerId: 'tljr_arcade_active_player_v1',
+      legacyBlastBest: 'bpa_blast_best_v1',
+      legacyTetrisBest: 'bpa_tetris_best_v1'
+    };
+
+    const PlayerProfileManager = {
+      players: [],
+      activeId: null,
+
+      init() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.playersList);
+          const parsed = raw ? JSON.parse(raw) : [];
+          this.players = Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          this.players = [];
+        }
+
+        if (this.players.length === 0) {
+          const oldBlast = parseInt(localStorage.getItem(STORAGE_KEYS.legacyBlastBest) || '0', 10) || 0;
+          const oldTetris = parseInt(localStorage.getItem(STORAGE_KEYS.legacyTetrisBest) || '0', 10) || 0;
+          this.players.push({
+            id: 'player_default_1',
+            name: 'Người chơi 1',
+            blastBest: oldBlast,
+            tetrisBest: oldTetris,
+            updatedAt: Date.now()
+          });
+          this.save();
+        }
+
+        const savedActiveId = localStorage.getItem(STORAGE_KEYS.activePlayerId);
+        const found = this.players.find(p => p.id === savedActiveId);
+        this.activeId = found ? found.id : this.players[0].id;
+        localStorage.setItem(STORAGE_KEYS.activePlayerId, this.activeId);
+      },
+
+      save() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.playersList, JSON.stringify(this.players));
+          if (this.activeId) {
+            localStorage.setItem(STORAGE_KEYS.activePlayerId, this.activeId);
+          }
+        } catch (e) {}
+      },
+
+      getActivePlayer() {
+        let p = this.players.find(item => item.id === this.activeId);
+        if (!p) {
+          p = this.players[0];
+          this.activeId = p.id;
+        }
+        return p;
+      },
+
+      selectOrCreateByName(rawName) {
+        const cleanName = (rawName || '').trim().replace(/\s+/g, ' ').slice(0, 20);
+        if (!cleanName) return this.getActivePlayer();
+
+        const existing = this.players.find(
+          p => p.name.toLowerCase() === cleanName.toLowerCase()
+        );
+
+        if (existing) {
+          existing.name = cleanName;
+          existing.updatedAt = Date.now();
+          this.activeId = existing.id;
+        } else {
+          const newPlayer = {
+            id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            name: cleanName,
+            blastBest: 0,
+            tetrisBest: 0,
+            updatedAt: Date.now()
+          };
+          this.players.unshift(newPlayer);
+          this.activeId = newPlayer.id;
+        }
+
+        this.save();
+        this.syncGamesWithActivePlayer();
+        return this.getActivePlayer();
+      },
+
+      selectById(id) {
+        const found = this.players.find(p => p.id === id);
+        if (!found) return;
+        found.updatedAt = Date.now();
+        this.activeId = found.id;
+        this.save();
+        this.syncGamesWithActivePlayer();
+      },
+
+      deleteById(id) {
+        if (this.players.length <= 1) return;
+        this.players = this.players.filter(p => p.id !== id);
+        if (this.activeId === id) {
+          this.activeId = this.players[0].id;
+        }
+        this.save();
+        this.syncGamesWithActivePlayer();
+      },
+
+      syncGamesWithActivePlayer() {
+        updateScoreHeaders();
+        renderPlayerProfileUI();
+        if (blastGame && !blastGame.isGameOver && blastGame.score === 0) {
+          blastGame.updateUI();
+        }
+        if (tetrisGame && !tetrisGame.isGameOver && tetrisGame.score === 0) {
+          tetrisGame.updateUI();
+        }
+      }
+    };
+
+    function getBestScore(game) {
+      const player = PlayerProfileManager.getActivePlayer();
+      if (!player) return 0;
+      return game === 'blast' ? (player.blastBest || 0) : (player.tetrisBest || 0);
+    }
+
+    function recordGameScore(game, score) {
+      if (score <= 0) return false;
+      const player = PlayerProfileManager.getActivePlayer();
+      if (!player) return false;
+
+      const field = game === 'blast' ? 'blastBest' : 'tetrisBest';
+      const prevBest = player[field] || 0;
+      const isNewBest = score > prevBest;
+
+      if (isNewBest) {
+        player[field] = score;
+        player.updatedAt = Date.now();
+        PlayerProfileManager.save();
+      }
+      updateScoreHeaders();
+      renderPlayerProfileUI();
+      return isNewBest;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function updateScoreHeaders() {
+      const player = PlayerProfileManager.getActivePlayer();
+      const playerName = player ? player.name : 'Người chơi 1';
+      const blastBest = getBestScore('blast').toLocaleString('vi-VN');
+      const tetrisBest = getBestScore('tetris').toLocaleString('vi-VN');
+
+      const headerNameEl = document.getElementById('header-player-name');
+      const activeBadgeEl = document.getElementById('active-player-badge');
+      if (headerNameEl) headerNameEl.textContent = playerName;
+      if (activeBadgeEl) activeBadgeEl.textContent = playerName;
+
+      document.getElementById('blast-best').textContent = blastBest;
+      document.getElementById('tetris-best').textContent = tetrisBest;
+      document.getElementById('select-blast-best').textContent = blastBest;
+      document.getElementById('select-tetris-best').textContent = tetrisBest;
+    }
+
+    function renderPlayerProfileUI() {
+      const chipsContainer = document.getElementById('player-chips-list');
+      const tableContainer = document.getElementById('players-records-table');
+      const countLabel = document.getElementById('player-count-label');
+      if (!chipsContainer || !tableContainer) return;
+
+      const activePlayer = PlayerProfileManager.getActivePlayer();
+      const players = PlayerProfileManager.players;
+      if (countLabel) countLabel.textContent = `${players.length} hồ sơ`;
+
+      chipsContainer.innerHTML = players.map(p => {
+        const isActive = p.id === activePlayer.id;
+        const activeStyle = isActive
+          ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 border-amber-200 font-extrabold shadow-md'
+          : 'bg-slate-900/80 hover:bg-slate-800 text-slate-200 border-slate-600/60 font-semibold';
+        const canDelete = players.length > 1;
+
+        return `
+          <div class="inline-flex items-center rounded-full border text-xs transition-all overflow-hidden ${activeStyle}">
+            <button type="button" onclick="selectPlayerChip('${p.id}')" class="px-3 py-1 flex items-center gap-1 cursor-pointer">
+              <span>${isActive ? '✔' : '👤'}</span>
+              <span>${escapeHtml(p.name)}</span>
+            </button>
+            ${canDelete ? `
+              <button type="button" onclick="deletePlayerChip('${p.id}')" title="Xóa hồ sơ ${escapeHtml(p.name)}"
+                class="pr-2 pl-1 py-1 opacity-70 hover:opacity-100 font-bold cursor-pointer">
+                ×
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const sorted = [...players].sort((a, b) => (b.blastBest + b.tetrisBest) - (a.blastBest + a.tetrisBest));
+      tableContainer.innerHTML = sorted.map((p, idx) => {
+        const isActive = p.id === activePlayer.id;
+        const rowBg = isActive
+          ? 'bg-indigo-900/65 border-sky-400/50'
+          : 'bg-slate-950/55 border-slate-800/80';
+        const rankIcon = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+
+        return `
+          <div onclick="selectPlayerChip('${p.id}')"
+            class="flex items-center justify-between px-2.5 py-1.5 rounded-xl border text-xs cursor-pointer hover:border-sky-400/40 transition-colors ${rowBg}">
+            <div class="flex items-center gap-1.5 min-w-0 pr-2">
+              <span class="font-bold text-amber-300 shrink-0">${rankIcon}</span>
+              <span class="font-bold text-white truncate">${escapeHtml(p.name)}</span>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0 font-arcade text-xs sm:text-sm">
+              <span class="text-pink-300" title="Kỷ lục Block Blast">🧩 ${Number(p.blastBest || 0).toLocaleString('vi-VN')}</span>
+              <span class="text-cyan-300" title="Kỷ lục Tetris">🧱 ${Number(p.tetrisBest || 0).toLocaleString('vi-VN')}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handlePlayerFormSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('player-name-input');
+      if (!input) return;
+      const name = input.value.trim();
+      if (!name) return;
+
+      PlayerProfileManager.selectOrCreateByName(name);
+      input.value = '';
+      sound.pickup();
+    }
+
+    function selectPlayerChip(id) {
+      PlayerProfileManager.selectById(id);
+      sound.move();
+    }
+
+    function deletePlayerChip(id) {
+      PlayerProfileManager.deleteById(id);
+      sound.playPop(0.85);
+    }
+
+    /**
+     * =========================================================================
+     * 2. WEB AUDIO API — NHẠC NỀN LO-FI CHILL & HIỆU ỨNG ĐẶT GẠCH CHẮC LỰC
      * =========================================================================
      */
     class ArcadeSound {
       constructor() {
         this.ctx = null;
         this.enabled = localStorage.getItem('arcade_sound') !== 'off';
+        this.noiseBuffer = null;
+
+        this.isMusicPlaying = false;
+        this.musicTimer = null;
+        this.musicStep = 0;
+        this.bgmGain = null;
+        this.bgmFilter = null;
+        this.bgmDelayInput = null;
+
         this.updateUI();
       }
 
       init() {
         if (!this.ctx) {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) this.ctx = new AudioCtx();
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+            this.createNoiseBuffer();
+            this.setupMusicBus();
+          }
         }
         if (this.ctx && this.ctx.state === 'suspended') {
           this.ctx.resume();
         }
+        if (this.enabled && this.ctx && !this.isMusicPlaying) {
+          this.startMusic();
+        }
+      }
+
+      createNoiseBuffer() {
+        if (!this.ctx) return;
+        const length = Math.floor(this.ctx.sampleRate * 0.5);
+        const buffer = this.ctx.createBuffer(1, length, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < length; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        this.noiseBuffer = buffer;
+      }
+
+      setupMusicBus() {
+        if (!this.ctx) return;
+        this.bgmGain = this.ctx.createGain();
+        this.bgmGain.gain.setValueAtTime(this.enabled ? 0.13 : 0.0001, this.ctx.currentTime);
+
+        this.bgmFilter = this.ctx.createBiquadFilter();
+        this.bgmFilter.type = 'lowpass';
+        this.bgmFilter.frequency.setValueAtTime(920, this.ctx.currentTime);
+        this.bgmFilter.Q.setValueAtTime(0.7, this.ctx.currentTime);
+
+        const delay = this.ctx.createDelay(1.0);
+        delay.delayTime.setValueAtTime(0.32, this.ctx.currentTime);
+        const feedback = this.ctx.createGain();
+        feedback.gain.setValueAtTime(0.28, this.ctx.currentTime);
+
+        delay.connect(feedback);
+        feedback.connect(delay);
+        delay.connect(this.bgmFilter);
+
+        this.bgmDelayInput = delay;
+        this.bgmFilter.connect(this.bgmGain);
+        this.bgmGain.connect(this.ctx.destination);
+      }
+
+      startMusic() {
+        if (!this.enabled || !this.ctx || this.isMusicPlaying) return;
+        this.isMusicPlaying = true;
+        this.musicStep = 0;
+
+        if (this.bgmGain) {
+          const now = this.ctx.currentTime;
+          this.bgmGain.gain.cancelScheduledValues(now);
+          this.bgmGain.gain.setValueAtTime(0.001, now);
+          this.bgmGain.gain.exponentialRampToValueAtTime(0.13, now + 0.8);
+        }
+
+        const stepMs = 400; // Nhịp Lo-Fi Chill ~75 BPM
+        this.scheduleChillStep();
+        this.musicTimer = setInterval(() => {
+          if (!this.enabled || document.hidden) return;
+          this.scheduleChillStep();
+        }, stepMs);
+      }
+
+      stopMusic() {
+        this.isMusicPlaying = false;
+        if (this.musicTimer) {
+          clearInterval(this.musicTimer);
+          this.musicTimer = null;
+        }
+        if (this.ctx && this.bgmGain) {
+          const now = this.ctx.currentTime;
+          this.bgmGain.gain.cancelScheduledValues(now);
+          this.bgmGain.gain.setTargetAtTime(0.0001, now, 0.08);
+        }
+      }
+
+      scheduleChillStep() {
+        if (!this.ctx || !this.enabled || this.ctx.state !== 'running') return;
+
+        // Vòng hợp âm Lo-Fi Chill ấm áp: Fmaj7 -> Em7 -> Dm9 -> Cmaj9
+        const progression = [
+          { bass: 87.31, chord: [174.61, 220.00, 261.63, 329.63], melody: [523.25, 659.25, 587.33, 440.00] },
+          { bass: 82.41, chord: [164.81, 196.00, 246.94, 293.66], melody: [493.88, 587.33, 659.25, 392.00] },
+          { bass: 73.42, chord: [146.83, 174.61, 220.00, 329.63], melody: [523.25, 440.00, 392.00, 349.23] },
+          { bass: 65.41, chord: [130.81, 164.81, 196.00, 293.66], melody: [392.00, 493.88, 523.25, 659.25] }
+        ];
+
+        const step = this.musicStep % 32;
+        const barIndex = Math.floor(step / 8);
+        const beatInBar = step % 8;
+        const current = progression[barIndex];
+        const now = this.ctx.currentTime;
+
+        if (beatInBar === 0) {
+          this.playChillChord(current.chord, now, 3.0);
+          this.playChillBass(current.bass, now, 2.6);
+        } else if (beatInBar === 5) {
+          this.playChillBass(current.bass * 1.5, now, 0.9);
+        }
+
+        if (beatInBar === 2 || beatInBar === 4 || beatInBar === 7) {
+          if (Math.random() < 0.78) {
+            const noteFreq = current.melody[Math.floor(Math.random() * current.melody.length)];
+            this.playChillMelodyNote(noteFreq, now, 1.1);
+          }
+        }
+
+        if ((beatInBar === 2 || beatInBar === 6) && this.noiseBuffer) {
+          this.playChillHat(now);
+        }
+
+        this.musicStep = (this.musicStep + 1) % 32;
+      }
+
+      playChillChord(freqs, startTime, duration) {
+        if (!this.ctx || !this.bgmFilter) return;
+        freqs.forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = i % 2 === 0 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, startTime);
+
+          gain.gain.setValueAtTime(0.0001, startTime);
+          gain.gain.linearRampToValueAtTime(0.11, startTime + 0.22);
+          gain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
+
+          osc.connect(gain);
+          gain.connect(this.bgmFilter);
+          if (this.bgmDelayInput) gain.connect(this.bgmDelayInput);
+
+          osc.start(startTime);
+          osc.stop(startTime + duration + 0.05);
+        });
+      }
+
+      playChillBass(freq, startTime, duration) {
+        if (!this.ctx || !this.bgmFilter) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, startTime);
+
+        gain.gain.setValueAtTime(0.0001, startTime);
+        gain.gain.linearRampToValueAtTime(0.24, startTime + 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
+
+        osc.connect(gain);
+        gain.connect(this.bgmFilter);
+
+        osc.start(startTime);
+        osc.stop(startTime + duration + 0.05);
+      }
+
+      playChillMelodyNote(freq, startTime, duration) {
+        if (!this.ctx || !this.bgmFilter) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, startTime);
+
+        gain.gain.setValueAtTime(0.0001, startTime);
+        gain.gain.linearRampToValueAtTime(0.085, startTime + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0005, startTime + duration);
+
+        osc.connect(gain);
+        gain.connect(this.bgmFilter);
+        if (this.bgmDelayInput) gain.connect(this.bgmDelayInput);
+
+        osc.start(startTime);
+        osc.stop(startTime + duration + 0.05);
+      }
+
+      playChillHat(startTime) {
+        if (!this.ctx || !this.bgmGain || !this.noiseBuffer) return;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(4200, startTime);
+        filter.Q.setValueAtTime(1.5, startTime);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.035, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.0005, startTime + 0.045);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.bgmGain);
+
+        src.start(startTime);
+        src.stop(startTime + 0.05);
       }
 
       toggle() {
@@ -1125,7 +1670,10 @@
         this.updateUI();
         if (this.enabled) {
           this.init();
+          this.startMusic();
           this.playTone(520, 'sine', 0.08, 0.15);
+        } else {
+          this.stopMusic();
         }
       }
 
@@ -1193,10 +1741,69 @@
       }
 
       pickup() { this.playTone(340, 'triangle', 0.07, 0.14, 520); }
-      place() { this.playTone(220, 'sine', 0.09, 0.2, 130); }
+
+      // Âm thanh đặt gạch đầm, chắc và có lực (Sub-bass thump + tiếng va chạm khối rắn + tiếng cạch)
+      place() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // 1. Lực trầm nặng (Sub-bass thump)
+        const subOsc = this.ctx.createOscillator();
+        const subGain = this.ctx.createGain();
+        subOsc.type = 'sine';
+        subOsc.frequency.setValueAtTime(165, now);
+        subOsc.frequency.exponentialRampToValueAtTime(40, now + 0.13);
+        subGain.gain.setValueAtTime(0.42, now);
+        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        subOsc.connect(subGain);
+        subGain.connect(this.ctx.destination);
+        subOsc.start(now);
+        subOsc.stop(now + 0.15);
+
+        // 2. Va chạm khối rắn (Mid-low body)
+        const bodyOsc = this.ctx.createOscillator();
+        const bodyGain = this.ctx.createGain();
+        bodyOsc.type = 'triangle';
+        bodyOsc.frequency.setValueAtTime(300, now);
+        bodyOsc.frequency.exponentialRampToValueAtTime(72, now + 0.065);
+        bodyGain.gain.setValueAtTime(0.26, now);
+        bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        bodyOsc.connect(bodyGain);
+        bodyGain.connect(this.ctx.destination);
+        bodyOsc.start(now);
+        bodyOsc.stop(now + 0.075);
+
+        // 3. Tiếng "cạch" dứt khoát khi khớp lưới
+        if (this.noiseBuffer) {
+          const snap = this.ctx.createBufferSource();
+          snap.buffer = this.noiseBuffer;
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1180, now);
+          filter.Q.setValueAtTime(1.4, now);
+
+          const snapGain = this.ctx.createGain();
+          snapGain.gain.setValueAtTime(0.25, now);
+          snapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+
+          snap.connect(filter);
+          filter.connect(snapGain);
+          snapGain.connect(this.ctx.destination);
+          snap.start(now);
+          snap.stop(now + 0.036);
+        }
+      }
+
       rotate() { this.playTone(460, 'triangle', 0.06, 0.12, 620); }
       move() { this.playTone(280, 'sine', 0.035, 0.06); }
-      hardDrop() { this.playTone(180, 'square', 0.11, 0.15, 65); }
+
+      hardDrop() {
+        this.place();
+        this.playTone(135, 'square', 0.09, 0.15, 48);
+      }
 
       clear(combo = 1) {
         const base = 440 + Math.min(combo, 6) * 75;
@@ -1225,42 +1832,12 @@
     const sound = new ArcadeSound();
     function toggleSound() { sound.toggle(); }
 
-    /**
-     * =========================================================================
-     * 2. QUẢN LÝ KỶ LỤC CAO NHẤT (LOCALSTORAGE)
-     * =========================================================================
-     */
-    const STORAGE_KEYS = {
-      blastBest: 'bpa_blast_best_v1',
-      tetrisBest: 'bpa_tetris_best_v1'
-    };
-
-    function getBestScore(game) {
-      const key = game === 'blast' ? STORAGE_KEYS.blastBest : STORAGE_KEYS.tetrisBest;
-      return parseInt(localStorage.getItem(key) || '0', 10);
-    }
-
-    function recordGameScore(game, score) {
-      if (score <= 0) return false;
-      const bestKey = game === 'blast' ? STORAGE_KEYS.blastBest : STORAGE_KEYS.tetrisBest;
-      const prevBest = getBestScore(game);
-      const isNewBest = score > prevBest;
-      if (isNewBest) {
-        localStorage.setItem(bestKey, String(score));
-      }
-      updateScoreHeaders();
-      return isNewBest;
-    }
-
-    function updateScoreHeaders() {
-      const blastBest = getBestScore('blast').toLocaleString('vi-VN');
-      const tetrisBest = getBestScore('tetris').toLocaleString('vi-VN');
-
-      document.getElementById('blast-best').textContent = blastBest;
-      document.getElementById('tetris-best').textContent = tetrisBest;
-      document.getElementById('select-blast-best').textContent = blastBest;
-      document.getElementById('select-tetris-best').textContent = tetrisBest;
-    }
+    // Tự động kích hoạt nhạc nền Lo-Fi Chill ngay từ lần chạm / bấm phím đầu tiên
+    ['pointerdown', 'keydown'].forEach(evtName => {
+      window.addEventListener(evtName, () => {
+        if (sound.enabled) sound.init();
+      }, { once: true });
+    });
 
     /**
      * =========================================================================
@@ -1384,7 +1961,6 @@
       }
     }
 
-    // Xoay 4 khối gạch trang trí ở màn hình mở đầu khi click
     document.querySelectorAll('.tetromino-wrapper').forEach((wrapper, idx) => {
       wrapper.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -1407,6 +1983,7 @@
       titleState = 'selecting';
       sound.playStartFanfare();
       updateScoreHeaders();
+      renderPlayerProfileUI();
 
       flashOverlay.style.opacity = '0.72';
       setTimeout(() => { flashOverlay.style.opacity = '0'; }, 90);
@@ -1424,6 +2001,7 @@
         tetrisGame.setPaused(true);
       }
       updateScoreHeaders();
+      renderPlayerProfileUI();
       titleState = 'selecting';
       titleStageEl.style.display = 'flex';
       titleStageEl.classList.remove('hidden-stage');
@@ -1433,6 +2011,12 @@
     }
 
     function enterGame(mode) {
+      const pendingInput = document.getElementById('player-name-input');
+      if (pendingInput && pendingInput.value.trim()) {
+        PlayerProfileManager.selectOrCreateByName(pendingInput.value.trim());
+        pendingInput.value = '';
+      }
+
       sound.pickup();
       titleState = 'playing';
       titleStageEl.classList.add('hidden-stage');
@@ -1466,7 +2050,7 @@
 
     /**
      * =========================================================================
-     * 4. HÀM VẼ VIÊN GẠCH 3D NEON BÓNG BẨY & HIỆU ỨNG
+     * 4. HÀM VẼ VIÊN GẠCH 3D NEON BÓNG BẨY & HIỆU ỨNG NHẢY ĐIỂM
      * =========================================================================
      */
     const BLOCK_THEMES = {
@@ -1582,9 +2166,18 @@
       el.classList.add('shake-effect');
     }
 
+    // Hiệu ứng nhảy điểm: phình to và trở lại bình thường ngay tức thì khi được cộng điểm
+    function animateScorePop(elementId, isBigGain = false) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      el.classList.remove('score-pop', 'score-pop-big');
+      void el.offsetWidth;
+      el.classList.add(isBigGain ? 'score-pop-big' : 'score-pop');
+    }
+
     /**
      * =========================================================================
-     * 5. CHẾ ĐỘ 1: BLOCK BLAST ENGINE (8x8 + PHÁO HOA GIẤY ALL CLEAR)
+     * 5. CHẾ ĐỘ 1: BLOCK BLAST ENGINE (8x8 + PHÁO HOA GIẤY + CLUTCH BONUS)
      * =========================================================================
      */
     const BLAST_SHAPES = [
@@ -1625,7 +2218,8 @@
         this.previewClearCols = [];
 
         this.particles = [];
-        this.confetti = []; // Mảng pháo hoa giấy bắn hai bên lưới khi All Clear
+        this.confetti = [];
+        this.canvasPopups = []; // Điểm bay nhỏ tại vị trí đặt/nổ gạch
 
         this.layout = {
           width: 360,
@@ -1651,6 +2245,7 @@
         this.hoverCell = null;
         this.particles = [];
         this.confetti = [];
+        this.canvasPopups = [];
         this.spawnTrayPieces();
         this.updateUI();
         this.resize();
@@ -1838,10 +2433,21 @@
         }
       }
 
+      getFilledCellCount() {
+        let count = 0;
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            if (this.grid[r][c] !== null) count++;
+          }
+        }
+        return count;
+      }
+
       placePiece(trayIdx, startR, startC) {
         const piece = this.tray[trayIdx];
         if (!piece) return;
 
+        const filledBeforeClear = this.getFilledCellCount();
         let placedCells = 0;
         for (let r = 0; r < piece.rows; r++) {
           for (let c = 0; c < piece.cols; c++) {
@@ -1854,7 +2460,12 @@
 
         sound.place();
         this.tray[trayIdx] = null;
-        this.score += placedCells * 10;
+        const placePts = placedCells * 10;
+        this.score += placePts;
+
+        const { boardX, boardY, cellSize } = this.layout;
+        const popX = boardX + (startC + piece.cols / 2) * cellSize;
+        const popY = boardY + (startR + piece.rows / 2) * cellSize;
 
         const fullRows = [];
         const fullCols = [];
@@ -1890,25 +2501,37 @@
 
           const lineBonus = totalLines * 100 * totalLines;
           const comboBonus = this.combo > 1 ? this.combo * 50 : 0;
-          const gained = lineBonus + comboBonus;
+          const wasDangerClutch = filledBeforeClear + placedCells >= 46; // Gỡ nguy hiểm khi bàn cờ đầy >72%
+          const clutchBonus = wasDangerClutch ? 300 : 0;
+          const gained = lineBonus + comboBonus + clutchBonus;
           this.score += gained;
 
-          // Kiểm tra xem toàn bộ lưới 8x8 đã trống sạch hoàn toàn chưa (All Clear!)
+          this.canvasPopups.push({
+            x: popX,
+            y: popY,
+            text: `+${gained + placePts}`,
+            color: '#fde047',
+            life: 1.0
+          });
+
           const isBoardCompletelyEmpty = this.grid.every(row => row.every(cell => cell === null));
 
           if (isBoardCompletelyEmpty) {
-            this.score += 500; // Thưởng thêm All Clear
+            this.score += 500;
             sound.allClearFanfare();
             triggerShake('blast-stage');
             this.triggerAllClearCelebration();
           } else {
             sound.clear(this.combo);
-            if (totalLines >= 2 || this.combo >= 2) {
+            if (totalLines >= 2 || this.combo >= 2 || wasDangerClutch) {
               triggerShake('blast-stage');
             }
             let label = `+${gained}`;
             let color = '#fde047';
-            if (totalLines >= 4) {
+            if (wasDangerClutch) {
+              label = `CLUTCH! +${gained}`;
+              color = '#fb923c';
+            } else if (totalLines >= 4) {
               label = `UNBELIEVABLE! +${gained}`;
               color = '#f43f5e';
             } else if (totalLines === 3) {
@@ -1925,6 +2548,13 @@
           }
         } else {
           this.combo = 0;
+          this.canvasPopups.push({
+            x: popX,
+            y: popY,
+            text: `+${placePts}`,
+            color: '#e2e8f0',
+            life: 0.85
+          });
         }
 
         if (this.tray.every(p => p === null)) {
@@ -1935,14 +2565,12 @@
         this.checkGameOver();
       }
 
-      // Hiệu ứng bắn pháo hoa giấy dày đặc hai bên lưới + chữ lấp lánh ngẫu nhiên
       triggerAllClearCelebration() {
         const { boardX, boardY, boardSize } = this.layout;
         const leftOriginX = boardX + 6;
         const rightOriginX = boardX + boardSize - 6;
         const originY = boardY + boardSize * 0.78;
 
-        // Bắn dày đặc 150 mảnh pháo hoa giấy từ 2 bên trái & phải của lưới
         for (let side = 0; side < 2; side++) {
           const ox = side === 0 ? leftOriginX : rightOriginX;
           const baseAngle = side === 0 ? -Math.PI * 0.34 : -Math.PI * 0.66;
@@ -1970,7 +2598,6 @@
           }
         }
 
-        // Random 1 trong 3 cụm từ lấp lánh ở chính giữa lưới
         const phrase = ALL_CLEAR_PHRASES[Math.floor(Math.random() * ALL_CLEAR_PHRASES.length)];
         const container = document.getElementById('blast-fx-layer');
         if (container) {
@@ -2033,10 +2660,29 @@
       }
 
       updateUI() {
-        document.getElementById('blast-score').textContent = this.score.toLocaleString('vi-VN');
-        document.getElementById('blast-combo').textContent = `x${Math.max(1, this.combo)}`;
+        const scoreEl = document.getElementById('blast-score');
+        const bestEl = document.getElementById('blast-best');
+        const comboEl = document.getElementById('blast-combo');
+
+        const prevScore = parseInt((scoreEl.textContent || '0').replace(/\D/g, ''), 10) || 0;
+        const prevBest = parseInt((bestEl.textContent || '0').replace(/\D/g, ''), 10) || 0;
+
+        scoreEl.textContent = this.score.toLocaleString('vi-VN');
+        comboEl.textContent = `x${Math.max(1, this.combo)}`;
+
+        if (this.score > prevScore) {
+          animateScorePop('blast-score', (this.score - prevScore) >= 100);
+          if (this.combo > 1) animateScorePop('blast-combo', false);
+        }
+
+        if (this.score > getBestScore('blast')) {
+          recordGameScore('blast', this.score);
+        }
         const best = Math.max(this.score, getBestScore('blast'));
-        document.getElementById('blast-best').textContent = best.toLocaleString('vi-VN');
+        bestEl.textContent = best.toLocaleString('vi-VN');
+        if (best > prevBest && this.score > 0) {
+          animateScorePop('blast-best', false);
+        }
       }
 
       render() {
@@ -2045,11 +2691,16 @@
 
         ctx.clearRect(0, 0, width, height);
 
-        // 1. Nền bàn cờ 8x8
+        const filledCount = this.getFilledCellCount();
+        const isDanger = filledCount >= 48;
+
+        // 1. Nền bàn cờ 8x8 (viền phát sáng cảnh báo nhẹ khi gần đầy)
         ctx.save();
         ctx.fillStyle = '#11172b';
-        ctx.strokeStyle = 'rgba(129, 140, 248, 0.45)';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = isDanger
+          ? `rgba(251, 113, 133, ${0.55 + Math.sin(performance.now() / 180) * 0.3})`
+          : 'rgba(129, 140, 248, 0.45)';
+        ctx.lineWidth = isDanger ? 2.5 : 2;
         roundRectPath(ctx, boardX - 2, boardY - 2, boardSize + 4, boardSize + 4, 14);
         ctx.fill();
         ctx.stroke();
@@ -2157,13 +2808,34 @@
           ctx.restore();
         }
 
-        // 7. Pháo hoa giấy dày đặc 2 bên lưới khi All Clear
+        // 7. Số điểm bay tại vị trí đặt gạch
+        for (let i = this.canvasPopups.length - 1; i >= 0; i--) {
+          const pop = this.canvasPopups[i];
+          pop.y -= 0.9;
+          pop.life -= 0.025;
+          if (pop.life <= 0) {
+            this.canvasPopups.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, pop.life * 1.2);
+          ctx.font = '800 17px "Baloo 2", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.strokeStyle = 'rgba(7, 13, 36, 0.9)';
+          ctx.lineWidth = 4;
+          ctx.strokeText(pop.text, pop.x, pop.y);
+          ctx.fillStyle = pop.color;
+          ctx.fillText(pop.text, pop.x, pop.y);
+          ctx.restore();
+        }
+
+        // 8. Pháo hoa giấy dày đặc 2 bên lưới khi All Clear
         for (let i = this.confetti.length - 1; i >= 0; i--) {
           const cf = this.confetti[i];
           cf.x += cf.vx;
           cf.y += cf.vy;
-          cf.vx *= 0.985; // Lực cản không khí
-          cf.vy += 0.22;  // Rơi nhẹ nhàng
+          cf.vx *= 0.985;
+          cf.vy += 0.22;
           cf.rotation += cf.rotSpeed;
           cf.flipPhase += cf.flipSpeed;
           cf.life -= cf.decay;
@@ -2177,7 +2849,7 @@
           ctx.globalAlpha = Math.min(1, cf.life * 1.4);
           ctx.translate(cf.x, cf.y);
           ctx.rotate(cf.rotation);
-          ctx.scale(1, Math.cos(cf.flipPhase)); // Hiệu ứng giấy xoay lật 3D
+          ctx.scale(1, Math.cos(cf.flipPhase));
           ctx.fillStyle = cf.color;
           ctx.fillRect(-cf.w / 2, -cf.h / 2, cf.w, cf.h);
           ctx.restore();
@@ -2187,7 +2859,7 @@
 
     /**
      * =========================================================================
-     * 6. CHẾ ĐỘ 2: TETRIS ENGINE (10x20, BỎ HOLD & 5 NÚT ẢO, TỐC ĐỘ MAX +50%)
+     * 6. CHẾ ĐỘ 2: TETRIS ENGINE (10x20, LOCK DELAY, B2B/COMBO, HARD-DROP TRAIL)
      * =========================================================================
      */
     const TETROMINOS = {
@@ -2219,15 +2891,20 @@
         this.score = 0;
         this.level = 1;
         this.lines = 0;
+        this.comboCount = -1;
+        this.backToBack = false;
         this.isPaused = false;
         this.isGameOver = false;
 
         this.dropCounter = 0;
+        this.lockTimer = 0;
+        this.lockMoves = 0;
         this.elapsedPlayTime = 0;
         this.speedCycles = 0;
         this.baseDropInterval = 900;
-        this.maxSpeedMultiplier = 1.50; // Tăng tối đa +50% (1.50x) rồi ngừng tăng
+        this.maxSpeedMultiplier = 1.50;
         this.particles = [];
+        this.dropTrails = []; // Vệt sáng khi Hard Drop
 
         this.bindControls();
         this.reset();
@@ -2239,11 +2916,16 @@
         this.score = 0;
         this.level = 1;
         this.lines = 0;
+        this.comboCount = -1;
+        this.backToBack = false;
         this.isGameOver = false;
         this.dropCounter = 0;
+        this.lockTimer = 0;
+        this.lockMoves = 0;
         this.elapsedPlayTime = 0;
         this.speedCycles = 0;
         this.particles = [];
+        this.dropTrails = [];
 
         this.setPaused(false);
         this.nextType = this.drawFromBag();
@@ -2276,6 +2958,8 @@
           x: Math.floor((this.cols - matrix[0].length) / 2),
           y: type === 'I' ? -1 : 0
         };
+        this.lockTimer = 0;
+        this.lockMoves = 0;
         this.drawMiniPreview(this.nextCtx, this.nextCanvas, this.nextType);
 
         if (this.collides(this.current.matrix, this.current.x, this.current.y)) {
@@ -2301,10 +2985,18 @@
         return false;
       }
 
+      onPieceAdjusted() {
+        if (this.lockMoves < 8) {
+          this.lockTimer = 0;
+          this.lockMoves++;
+        }
+      }
+
       move(dir) {
         if (this.isPaused || this.isGameOver) return;
         if (!this.collides(this.current.matrix, this.current.x + dir, this.current.y)) {
           this.current.x += dir;
+          this.onPieceAdjusted();
           sound.move();
         }
       }
@@ -2327,6 +3019,7 @@
           if (!this.collides(rotated, this.current.x + offset, this.current.y)) {
             this.current.matrix = rotated;
             this.current.x += offset;
+            this.onPieceAdjusted();
             sound.rotate();
             return;
           }
@@ -2347,16 +3040,39 @@
 
       hardDrop() {
         if (this.isPaused || this.isGameOver) return;
+        const startY = this.current.y;
         let dropped = 0;
         while (!this.collides(this.current.matrix, this.current.x, this.current.y + 1)) {
           this.current.y++;
           dropped++;
         }
+
+        if (dropped > 0) {
+          this.spawnDropTrail(this.current, startY, this.current.y);
+        }
+
         this.score += dropped * 2;
         sound.hardDrop();
         triggerShake('tetris-stage');
-        this.lockPiece();
+        this.lockPiece(true);
         this.updateUI();
+      }
+
+      spawnDropTrail(piece, fromY, toY) {
+        const theme = BLOCK_THEMES[piece.color] || BLOCK_THEMES.cyan;
+        for (let r = 0; r < piece.matrix.length; r++) {
+          for (let c = 0; c < piece.matrix[r].length; c++) {
+            if (piece.matrix[r][c]) {
+              this.dropTrails.push({
+                col: piece.x + c,
+                topRow: Math.max(0, fromY + r),
+                bottomRow: toY + r + 1,
+                color: theme.light,
+                alpha: 0.35
+              });
+            }
+          }
+        }
       }
 
       getGhostY() {
@@ -2367,7 +3083,7 @@
         return gy;
       }
 
-      lockPiece() {
+      lockPiece(fromHardDrop = false) {
         const { matrix, x, y, color } = this.current;
         for (let r = 0; r < matrix.length; r++) {
           for (let c = 0; c < matrix[r].length; c++) {
@@ -2379,6 +3095,9 @@
               }
             }
           }
+        }
+        if (!fromHardDrop) {
+          sound.place();
         }
         this.clearFullLines();
         this.spawnPiece();
@@ -2399,18 +3118,38 @@
         }
 
         if (linesCleared > 0) {
+          this.comboCount++;
           const basePoints = [0, 100, 300, 500, 800];
-          const gained = basePoints[linesCleared] * this.level;
+          let gained = basePoints[linesCleared] * this.level;
+          let isB2B = false;
+
+          if (linesCleared === 4) {
+            if (this.backToBack) {
+              gained = Math.floor(gained * 1.5);
+              isB2B = true;
+            }
+            this.backToBack = true;
+          } else {
+            this.backToBack = false;
+          }
+
+          if (this.comboCount > 0) {
+            gained += this.comboCount * 50 * this.level;
+          }
+
           this.score += gained;
           this.lines += linesCleared;
           this.level = Math.floor(this.lines / 10) + 1;
 
-          sound.clear(linesCleared);
-          const labels = ['', `SINGLE +${gained}`, `DOUBLE! +${gained}`, `TRIPLE!! +${gained}`, `TETRIS!!! +${gained}`];
+          sound.clear(linesCleared + Math.max(0, this.comboCount));
+          const labels = ['', `SINGLE +${gained}`, `DOUBLE! +${gained}`, `TRIPLE!! +${gained}`, isB2B ? `B2B TETRIS! +${gained}` : `TETRIS!!! +${gained}`];
           const colors = ['', '#38bdf8', '#34d399', '#f472b6', '#facc15'];
-          spawnFloatingText('tetris-fx-layer', labels[linesCleared], colors[linesCleared]);
+          const bannerText = this.comboCount > 0 ? `${labels[linesCleared]} (x${this.comboCount + 1})` : labels[linesCleared];
+          spawnFloatingText('tetris-fx-layer', bannerText, colors[linesCleared]);
           if (linesCleared === 4) triggerShake('tetris-stage');
           this.updateUI();
+        } else {
+          this.comboCount = -1;
         }
       }
 
@@ -2466,9 +3205,18 @@
       }
 
       updateUI() {
-        document.getElementById('tetris-score').textContent = this.score.toLocaleString('vi-VN');
+        const scoreEl = document.getElementById('tetris-score');
+        const bestEl = document.getElementById('tetris-best');
+        const prevScore = parseInt((scoreEl.textContent || '0').replace(/\D/g, ''), 10) || 0;
+        const prevBest = parseInt((bestEl.textContent || '0').replace(/\D/g, ''), 10) || 0;
+
+        scoreEl.textContent = this.score.toLocaleString('vi-VN');
         document.getElementById('tetris-level').textContent = this.level;
         document.getElementById('tetris-lines').textContent = this.lines;
+
+        if (this.score > prevScore) {
+          animateScorePop('tetris-score', (this.score - prevScore) >= 100);
+        }
 
         const speedMultiplier = this.getSpeedMultiplier().toFixed(2);
         const speedEl = document.getElementById('tetris-speed');
@@ -2476,8 +3224,14 @@
           speedEl.textContent = `${speedMultiplier}x`;
         }
 
+        if (this.score > getBestScore('tetris')) {
+          recordGameScore('tetris', this.score);
+        }
         const best = Math.max(this.score, getBestScore('tetris'));
-        document.getElementById('tetris-best').textContent = best.toLocaleString('vi-VN');
+        bestEl.textContent = best.toLocaleString('vi-VN');
+        if (best > prevBest && this.score > 0) {
+          animateScorePop('tetris-best', false);
+        }
       }
 
       getSpeedMultiplier() {
@@ -2575,6 +3329,88 @@
             this.hardDrop();
           }
         });
+
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let lastStepX = 0;
+        let touchStartTime = 0;
+        let hasMovedHorizontally = false;
+        let hasHardDropped = false;
+        let isTouchingBoard = false;
+
+        const STEP_THRESHOLD_PX = 24;
+        const HARD_DROP_THRESHOLD_PX = 52;
+
+        this.canvas.addEventListener('touchstart', (e) => {
+          if (titleState !== 'playing' || currentMode !== 'tetris') return;
+          if (this.isPaused || this.isGameOver) return;
+          if (!e.touches || e.touches.length === 0) return;
+
+          e.preventDefault();
+          sound.init();
+          const t = e.touches[0];
+          touchStartX = t.clientX;
+          touchStartY = t.clientY;
+          lastStepX = t.clientX;
+          touchStartTime = performance.now();
+          hasMovedHorizontally = false;
+          hasHardDropped = false;
+          isTouchingBoard = true;
+        }, { passive: false });
+
+        this.canvas.addEventListener('touchmove', (e) => {
+          if (!isTouchingBoard || this.isPaused || this.isGameOver) return;
+          if (!e.touches || e.touches.length === 0) return;
+          e.preventDefault();
+
+          const t = e.touches[0];
+          const dxFromStart = t.clientX - touchStartX;
+          const dyFromStart = t.clientY - touchStartY;
+          const dxStep = t.clientX - lastStepX;
+
+          if (!hasHardDropped && dyFromStart > HARD_DROP_THRESHOLD_PX && Math.abs(dyFromStart) > Math.abs(dxFromStart) * 1.25) {
+            hasHardDropped = true;
+            this.hardDrop();
+            return;
+          }
+
+          if (!hasHardDropped && Math.abs(dxStep) >= STEP_THRESHOLD_PX) {
+            const steps = Math.trunc(dxStep / STEP_THRESHOLD_PX);
+            const dir = steps > 0 ? 1 : -1;
+            const count = Math.abs(steps);
+            for (let i = 0; i < count; i++) {
+              this.move(dir);
+            }
+            lastStepX += steps * STEP_THRESHOLD_PX;
+            hasMovedHorizontally = true;
+          }
+        }, { passive: false });
+
+        this.canvas.addEventListener('touchend', (e) => {
+          if (!isTouchingBoard) return;
+          isTouchingBoard = false;
+
+          if (this.isPaused || this.isGameOver || hasHardDropped) return;
+
+          const changedTouch = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0] : null;
+          const totalDx = changedTouch ? Math.abs(changedTouch.clientX - touchStartX) : 0;
+          const totalDy = changedTouch ? Math.abs(changedTouch.clientY - touchStartY) : 0;
+          const elapsed = performance.now() - touchStartTime;
+
+          if (!hasMovedHorizontally && totalDx < 16 && totalDy < 16 && elapsed < 320) {
+            this.rotate(1);
+          }
+        }, { passive: false });
+
+        this.canvas.addEventListener('touchcancel', () => {
+          isTouchingBoard = false;
+        });
+
+        this.canvas.addEventListener('click', () => {
+          if (titleState !== 'playing' || currentMode !== 'tetris') return;
+          if (this.isPaused || this.isGameOver) return;
+          this.rotate(1);
+        });
       }
 
       update(deltaTime) {
@@ -2587,13 +3423,24 @@
           this.updateUI();
         }
 
+        const isGrounded = this.collides(this.current.matrix, this.current.x, this.current.y + 1);
+        if (isGrounded) {
+          this.lockTimer += deltaTime;
+          if (this.lockTimer >= 450) {
+            this.lockPiece();
+            this.lockTimer = 0;
+            this.dropCounter = 0;
+          }
+          return;
+        } else {
+          this.lockTimer = 0;
+        }
+
         const dropInterval = this.getCurrentDropInterval();
         this.dropCounter += deltaTime;
         if (this.dropCounter >= dropInterval) {
           if (!this.collides(this.current.matrix, this.current.x, this.current.y + 1)) {
             this.current.y++;
-          } else {
-            this.lockPiece();
           }
           this.dropCounter = 0;
         }
@@ -2608,6 +3455,22 @@
         ctx.fillStyle = '#0d1326';
         ctx.fillRect(0, 0, w, h);
 
+        // Vùng cảnh báo đỏ mờ ở đỉnh nếu gạch xếp cao lên trên hàng 4
+        let isNearTop = false;
+        for (let r = 0; r <= 4; r++) {
+          if (this.board[r].some(cell => cell !== null)) {
+            isNearTop = true;
+            break;
+          }
+        }
+        if (isNearTop) {
+          const dangerGrad = ctx.createLinearGradient(0, 0, 0, cs * 4);
+          dangerGrad.addColorStop(0, `rgba(244, 63, 94, ${0.14 + Math.sin(performance.now() / 160) * 0.08})`);
+          dangerGrad.addColorStop(1, 'rgba(244, 63, 94, 0)');
+          ctx.fillStyle = dangerGrad;
+          ctx.fillRect(0, 0, w, cs * 4);
+        }
+
         ctx.strokeStyle = 'rgba(99, 102, 241, 0.1)';
         ctx.lineWidth = 1;
         for (let r = 1; r < this.rows; r++) {
@@ -2621,6 +3484,24 @@
           ctx.moveTo(c * cs, 0);
           ctx.lineTo(c * cs, h);
           ctx.stroke();
+        }
+
+        // Vệt sáng Hard Drop
+        for (let i = this.dropTrails.length - 1; i >= 0; i--) {
+          const tr = this.dropTrails[i];
+          tr.alpha -= 0.025;
+          if (tr.alpha <= 0) {
+            this.dropTrails.splice(i, 1);
+            continue;
+          }
+          const grad = ctx.createLinearGradient(0, tr.topRow * cs, 0, tr.bottomRow * cs);
+          grad.addColorStop(0, 'rgba(255,255,255,0)');
+          grad.addColorStop(1, tr.color);
+          ctx.save();
+          ctx.globalAlpha = tr.alpha;
+          ctx.fillStyle = grad;
+          ctx.fillRect(tr.col * cs + 2, tr.topRow * cs, cs - 4, (tr.bottomRow - tr.topRow) * cs);
+          ctx.restore();
         }
 
         for (let r = 0; r < this.rows; r++) {
@@ -2729,7 +3610,6 @@
             tetrisGame.resize();
             tetrisGame.render();
           });
-          // Mở sẵn khung Hướng dẫn chơi khi vào Tetris
           const guideBody = document.getElementById('tetris-guide-body');
           const chevron = document.getElementById('tetris-guide-chevron');
           if (guideBody) guideBody.classList.remove('collapsed');
@@ -2742,7 +3622,6 @@
       if (tetrisGame) tetrisGame.togglePause();
     }
 
-    // Chỉ tiếp tục game khi đang ở trạng thái Tạm dừng
     function resumeTetrisIfPaused() {
       if (tetrisGame && tetrisGame.isPaused && !tetrisGame.isGameOver) {
         tetrisGame.setPaused(false);
@@ -2750,7 +3629,6 @@
       }
     }
 
-    // Thu gọn / Mở rộng thanh Hướng dẫn chơi
     function toggleTetrisGuide() {
       const body = document.getElementById('tetris-guide-body');
       const chevron = document.getElementById('tetris-guide-chevron');
@@ -2771,13 +3649,21 @@
     }
 
     function showGameOverModal(gameTitle, score, best, isNewBest) {
+      const player = PlayerProfileManager.getActivePlayer();
+      const playerName = player ? player.name : 'Người chơi 1';
+
       document.getElementById('go-title').textContent = 'Game Over';
       document.getElementById('go-subtitle').textContent =
         gameTitle === 'Block Blast'
-          ? 'Không còn khối gạch nào đặt vừa vào lưới 8×8'
-          : 'Các khối gạch đã chạm đỉnh bàn cờ Tetris';
+          ? `Không còn khối gạch nào đặt vừa vào lưới 8×8`
+          : `Các khối gạch đã chạm đỉnh bàn cờ Tetris`;
       document.getElementById('go-score').textContent = score.toLocaleString('vi-VN');
       document.getElementById('go-best').textContent = best.toLocaleString('vi-VN');
+
+      const bestLabelEl = document.getElementById('go-best-label');
+      const goPlayerNameEl = document.getElementById('go-player-name');
+      if (bestLabelEl) bestLabelEl.textContent = `Kỷ lục (${playerName})`;
+      if (goPlayerNameEl) goPlayerNameEl.textContent = playerName;
 
       const badge = document.getElementById('go-new-record-badge');
       if (isNewBest) badge.classList.remove('hidden');
@@ -2825,8 +3711,10 @@
     });
 
     window.onload = function () {
+      PlayerProfileManager.init();
       resizeBgCanvas();
       updateScoreHeaders();
+      renderPlayerProfileUI();
       blastGame = new BlockBlastGame();
       tetrisGame = new TetrisGame();
       tetrisGame.setPaused(true);
