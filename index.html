@@ -48,14 +48,21 @@
       inset: 0;
       width: 100vw;
       height: 100vh;
-      z-index: 60;
-      background: radial-gradient(circle at 50% 44%, #102a83 0%, #09174d 45%, #040922 100%);
+      z-index: auto;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .title-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: radial-gradient(circle at 50% 44%, #102a83 0%, #09174d 45%, #040922 100%);
+      pointer-events: none;
     }
 
     .arcade-stage.hidden-stage {
@@ -139,7 +146,7 @@
     /* 4 Khối Tetromino bay quanh logo */
     .tetromino-wrapper {
       position: absolute;
-      z-index: 10;
+      z-index: 62;
       cursor: pointer;
       transition: filter 0.25s ease;
       will-change: transform;
@@ -165,7 +172,7 @@
 
     .logo-stage {
       position: relative;
-      z-index: 15;
+      z-index: 65;
       width: min(92vw, 900px);
       display: flex;
       flex-direction: column;
@@ -210,7 +217,7 @@
     /* Nút PLAY rực rỡ */
     .play-btn-hero {
       position: relative;
-      z-index: 20;
+      z-index: 68;
       margin-top: clamp(10px, 2vh, 22px);
       padding: 14px 46px;
       border-radius: 999px;
@@ -263,7 +270,7 @@
     .mode-select-overlay {
       position: fixed;
       inset: 0;
-      z-index: 30;
+      z-index: 70;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -415,6 +422,46 @@
 
     canvas { display: block; touch-action: none; }
 
+    #fireworks-bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    #game-jdm-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 95;
+    }
+
+    /* ================= ARCADE WASD JOYSTICK (PIXEL ART) ================= */
+    .pixel-art-canvas {
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-crisp-edges;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .arcade-joy-btn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+      outline: none;
+      transition: transform 0.06s ease;
+    }
+
+    .arcade-joy-btn:active {
+      transform: translateY(1px);
+    }
+
     @media (max-width: 640px) {
       .tetro-top-left { top: 7%; left: 4%; width: 84px; }
       .tetro-top-right { top: 8%; right: 4%; width: 72px; }
@@ -430,11 +477,13 @@
   <!-- MÀN HÌNH MỞ ĐẦU TOÀN MÀN HÌNH (TITLE SCREEN + CHỌN GAME)               -->
   <!-- ======================================================================= -->
   <section class="arcade-stage" id="titleStage">
-    <div class="wall-grid"></div>
-    <canvas id="bgCanvas"></canvas>
-    <div class="horizon-line"></div>
-    <div class="floor-container">
-      <div class="floor-grid"></div>
+    <div class="title-backdrop">
+      <div class="wall-grid"></div>
+      <canvas id="bgCanvas"></canvas>
+      <div class="horizon-line"></div>
+      <div class="floor-container">
+        <div class="floor-grid"></div>
+      </div>
     </div>
 
     <!-- Chớp sáng chuyển cảnh -->
@@ -792,7 +841,7 @@
       </svg>
       <span class="font-arcade font-extrabold text-2xl sm:text-3xl tracking-widest text-white drop-shadow">PLAY</span>
     </button>
-    <p class="hint-press-key mt-3 text-xs sm:text-sm font-mono tracking-widest text-sky-300/85 uppercase transition-opacity duration-300">
+    <p class="hint-press-key relative z-[68] mt-3 text-xs sm:text-sm font-mono tracking-widest text-sky-300/85 uppercase transition-opacity duration-300">
       Bấm PLAY hoặc nhấn phím bất kỳ để bắt đầu
     </p>
 
@@ -890,7 +939,7 @@
               Tetris
             </h3>
             <p class="text-xs text-slate-300 mt-1 mb-3">
-              Xếp gạch 10×20 tốc độ tăng dần • Điều khiển A/S/D/R hoặc vuốt cảm ứng mượt mà!
+              Xếp gạch 10×20 tốc độ tăng dần • Điều khiển Joystick WASD hoặc vuốt cảm ứng mượt mà!
             </p>
             <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white font-arcade font-bold text-sm shadow-md">
               <span>Chơi Tetris</span>
@@ -908,9 +957,12 @@
   </section>
 
   <!-- ======================================================================= -->
-  <!-- THANH HEADER KHI ĐANG CHƠI GAME                                         -->
+  <!-- LỚP PHÁO HOA PHÍA SAU (z-5) & LỚP XE JDM PHÍA TRƯỚC (z-95)              -->
   <!-- ======================================================================= -->
-  <header class="w-full max-w-4xl px-3 pt-2.5 pb-1.5 flex items-center justify-between gap-1.5 sm:gap-2 z-20 shrink-0">
+  <canvas id="fireworks-bg-canvas"></canvas>
+  <canvas id="game-jdm-canvas"></canvas>
+
+  <header id="app-header" class="hidden w-full max-w-4xl px-3 pt-2.5 pb-1.5 items-center justify-between gap-1.5 sm:gap-2 z-20 shrink-0">
     <!-- Logo & Nút về màn hình chọn game / đổi người chơi -->
     <button onclick="openModeSelectFromGame()" title="Đổi người chơi hoặc chế độ chơi"
       class="flex items-center gap-2 text-left group cursor-pointer min-w-0">
@@ -951,13 +1003,19 @@
       </button>
     </div>
 
-    <!-- Cụm nút góc phải: Tạm dừng (chỉ hiện ở Tetris), Âm thanh & Nhạc nền, Refresh -->
+    <!-- Cụm nút góc phải: Tạm dừng (chỉ hiện ở Tetris), Xe JDM, Âm thanh & Nhạc nền, Refresh -->
     <div class="flex items-center gap-1.5 sm:gap-2">
       <!-- Nút Tạm dừng chung hàng với Refresh (hiển thị khi chơi Tetris) -->
       <button id="header-tetris-pause" onclick="toggleTetrisPause()" title="Tạm dừng / Tiếp tục (P)"
         class="hidden btn-3d arcade-panel h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl items-center justify-center gap-1 text-amber-300 hover:border-amber-400/50 shadow-md font-bold text-xs">
         <span id="header-pause-icon">⏸</span>
         <span id="header-pause-text" class="hidden sm:inline">Tạm dừng</span>
+      </button>
+
+      <!-- Nút Bật/Tắt Xe JDM & Pháo Hoa Nền -->
+      <button id="btn-jdm-fx" onclick="toggleJdmFx()" title="Bật/Tắt xe JDM & pháo hoa nền"
+        class="btn-3d arcade-panel w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-base sm:text-lg text-amber-300 hover:border-amber-400/50 shadow-md">
+        🏎️
       </button>
 
       <!-- Nút Bật/Tắt Âm Thanh & Nhạc Nền -->
@@ -984,7 +1042,7 @@
   <!-- ======================================================================= -->
   <!-- KHU VỰC CHÍNH: CHẾ ĐỘ 1 - BLOCK BLAST                                   -->
   <!-- ======================================================================= -->
-  <main id="view-blast" class="w-full max-w-lg flex-1 flex flex-col items-center justify-between px-3 pb-3 pt-1 overflow-hidden relative">
+  <main id="view-blast" class="hidden w-full max-w-lg flex-1 flex flex-col items-center justify-between px-3 pb-3 pt-1 overflow-hidden relative z-10">
     <!-- Bảng Điểm & Kỷ Lục Block Blast -->
     <div class="w-full grid grid-cols-3 gap-2 shrink-0">
       <div class="arcade-panel rounded-2xl px-3 py-1.5 flex flex-col items-center justify-center">
@@ -1018,9 +1076,9 @@
   </main>
 
   <!-- ======================================================================= -->
-  <!-- KHU VỰC CHÍNH: CHẾ ĐỘ 2 - TETRIS (ĐÃ TINH GỌN THEO YÊU CẦU)             -->
+  <!-- KHU VỰC CHÍNH: CHẾ ĐỘ 2 - TETRIS (CÓ ARCADE WASD JOYSTICK BÊN PHẢI)     -->
   <!-- ======================================================================= -->
-  <main id="view-tetris" class="hidden w-full max-w-3xl flex-1 flex flex-col items-center justify-between px-2 sm:px-4 pb-3 pt-1 overflow-hidden relative">
+  <main id="view-tetris" class="hidden w-full max-w-3xl flex-1 flex flex-col items-center justify-between px-2 sm:px-4 pb-3 pt-1 overflow-hidden relative z-10">
     <!-- Thanh chỉ số trên cùng -->
     <div class="w-full grid grid-cols-5 gap-1.5 sm:gap-2 shrink-0">
       <div class="arcade-panel rounded-xl px-1.5 py-1 flex flex-col items-center justify-center">
@@ -1046,54 +1104,78 @@
       </div>
     </div>
 
-    <!-- Khu vực Bàn cờ 10x20 + Cột Next & Thanh Hướng dẫn chơi thu gọn được -->
-    <div id="tetris-stage" class="relative w-full flex-1 flex items-center justify-center gap-3 sm:gap-5 my-1 overflow-hidden">
-      <!-- Bàn Cờ Chính Tetris 10x20 -->
-      <div class="relative h-full flex items-center justify-center">
-        <canvas id="tetris-canvas" style="touch-action: none;" class="rounded-2xl border-2 border-indigo-500/40 shadow-2xl shadow-indigo-950/80 cursor-pointer"></canvas>
-
-        <!-- Lớp phủ khi Tạm Dừng (Click vào lưới hoặc bấm Tiếp tục để chơi tiếp) -->
-        <div id="tetris-pause-overlay" onclick="resumeTetrisIfPaused()"
-          class="hidden absolute inset-0 rounded-2xl bg-slate-950/80 backdrop-blur-sm flex-col items-center justify-center p-4 text-center cursor-pointer z-20">
-          <div class="w-12 h-12 rounded-2xl bg-amber-400/20 border border-amber-300/50 flex items-center justify-center text-2xl text-amber-300 mb-2 animate-pulse">
-            ⏸
-          </div>
-          <div class="font-arcade text-2xl font-extrabold text-amber-300 tracking-wide mb-1">
-            TẠM DỪNG
-          </div>
-          <p class="text-xs text-slate-300 mb-4">
-            Chạm vào lưới hoặc bấm nút bên dưới để tiếp tục
-          </p>
-          <button type="button" onclick="event.stopPropagation(); resumeTetrisIfPaused();"
-            class="btn-3d px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 font-arcade font-bold text-white text-sm shadow-lg shadow-emerald-600/30">
+    <!-- Vùng Chơi Chính: Lưới 10x20 Bên Trái & Cột Next + Joystick WASD Bên Phải -->
+    <div id="tetris-stage" class="relative flex-1 w-full flex items-center justify-center gap-2.5 sm:gap-4 my-1 overflow-hidden">
+      <!-- Bàn Cờ Tetris 10x20 -->
+      <div class="relative flex items-center justify-center">
+        <canvas id="tetris-canvas" class="rounded-2xl shadow-2xl border border-indigo-400/35"></canvas>
+        <!-- Lớp hiệu ứng chữ bay Combo / Tetris -->
+        <div id="tetris-fx-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+        <!-- Lớp phủ Tạm Dừng -->
+        <div id="tetris-pause-overlay" class="hidden absolute inset-0 rounded-2xl bg-slate-950/80 backdrop-blur-sm flex-col items-center justify-center gap-3 z-20">
+          <div class="text-3xl">⏸️</div>
+          <div class="font-arcade text-2xl font-extrabold text-amber-300 tracking-wide">TẠM DỪNG</div>
+          <button type="button" onclick="toggleTetrisPause()"
+            class="btn-3d px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 font-arcade font-bold text-white text-sm shadow-lg">
             ▶ Tiếp tục
           </button>
         </div>
-
-        <div id="tetris-fx-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
       </div>
 
-      <!-- Cột Phải: Ô Tiếp Theo (Next) & Thanh Hướng Dẫn Chơi có thể cuộn ẩn/hiện -->
-      <div class="flex flex-col items-center gap-2.5 h-full justify-start pt-1 w-36 sm:w-44">
+      <!-- Cột Phải: Ô Tiếp Theo (Next), Arcade WASD Joystick & Hướng Dẫn Chơi -->
+      <div id="tetris-right-col" class="flex flex-col items-center gap-2 h-full justify-start pt-0.5 w-36 sm:w-44 md:w-48 shrink-0 overflow-y-auto pr-0.5">
         <!-- Ô Tiếp Theo -->
-        <div class="arcade-panel rounded-2xl p-2.5 w-full flex flex-col items-center">
-          <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-1.5">Tiếp theo</span>
-          <canvas id="tetris-next-canvas" width="84" height="84" class="rounded-xl bg-[#0d1224]/85"></canvas>
+        <div class="arcade-panel rounded-2xl p-2 w-full flex flex-col items-center shrink-0">
+          <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-1">Tiếp theo</span>
+          <canvas id="tetris-next-canvas" width="68" height="68" class="rounded-xl bg-[#0d1224]/85"></canvas>
         </div>
 
-        <!-- Thanh Hướng dẫn chơi (Luôn mở sẵn, bấm vào tiêu đề để cuộn ẩn/hiện) -->
-        <div class="arcade-panel rounded-2xl p-2.5 w-full text-[10.5px] sm:text-xs text-slate-300 overflow-y-auto max-h-[calc(100%-122px)]">
+        <!-- Bộ Điều Khiển Arcade WASD Joystick -->
+        <div class="arcade-panel rounded-2xl p-2 sm:p-2.5 w-full flex flex-col items-center gap-1.5 border-sky-400/35 shrink-0">
+          <div class="w-full flex items-center justify-between px-1">
+            <span class="text-[9.5px] sm:text-[10.5px] font-extrabold uppercase tracking-wider text-cyan-300">🕹️ Joystick</span>
+            <span class="text-[9px] font-mono text-slate-400">WASD</span>
+          </div>
+
+          <!-- Cần gạt Joystick Pixel Art 64x64 -->
+          <div class="w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center rounded-xl bg-[#16171a]/90 border border-slate-700/70 shadow-inner cursor-grab active:cursor-grabbing">
+            <canvas id="tetris-joystick-canvas" width="64" height="64" class="pixel-art-canvas w-24 h-24 sm:w-28 sm:h-28"></canvas>
+          </div>
+
+          <!-- Cụm 4 phím cơ Pixel Art W / A S D -->
+          <div class="flex flex-col items-center gap-1 pt-0.5">
+            <div class="flex gap-1">
+              <button type="button" id="joy-btn-w" aria-label="Xoay gạch (W)" title="Xoay gạch (W / ↑)" class="arcade-joy-btn">
+                <canvas id="joy-key-w" width="15" height="15" class="pixel-art-canvas w-8 h-8 sm:w-9 sm:h-9"></canvas>
+              </button>
+            </div>
+            <div class="flex gap-1">
+              <button type="button" id="joy-btn-a" aria-label="Sang trái (A)" title="Sang trái (A / ←)" class="arcade-joy-btn">
+                <canvas id="joy-key-a" width="15" height="15" class="pixel-art-canvas w-8 h-8 sm:w-9 sm:h-9"></canvas>
+              </button>
+              <button type="button" id="joy-btn-s" aria-label="Rơi nhanh (S)" title="Rơi nhanh (S / ↓)" class="arcade-joy-btn">
+                <canvas id="joy-key-s" width="15" height="15" class="pixel-art-canvas w-8 h-8 sm:w-9 sm:h-9"></canvas>
+              </button>
+              <button type="button" id="joy-btn-d" aria-label="Sang phải (D)" title="Sang phải (D / →)" class="arcade-joy-btn">
+                <canvas id="joy-key-d" width="15" height="15" class="pixel-art-canvas w-8 h-8 sm:w-9 sm:h-9"></canvas>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thanh Hướng dẫn chơi (Bấm vào tiêu đề để cuộn mở/ẩn) -->
+        <div class="arcade-panel rounded-2xl p-2 w-full text-[10.5px] sm:text-xs text-slate-300 shrink-0">
           <button type="button" onclick="toggleTetrisGuide()"
             class="w-full flex items-center justify-between font-bold text-indigo-300 hover:text-white transition-colors cursor-pointer">
             <span>📖 Hướng dẫn chơi</span>
-            <span id="tetris-guide-chevron" class="text-[10px] transition-transform duration-300">▲</span>
+            <span id="tetris-guide-chevron" class="text-[10px] transition-transform duration-300" style="transform: rotate(180deg);">▲</span>
           </button>
 
-          <div id="tetris-guide-body" class="guide-body mt-2 pt-2 border-t border-slate-700/60 space-y-2">
-            <!-- Phần Bàn phím -->
+          <div id="tetris-guide-body" class="guide-body collapsed mt-2 pt-2 border-t border-slate-700/60 space-y-2">
+            <!-- Phần Bàn phím & Joystick -->
             <div class="space-y-1">
               <div class="text-[9.5px] sm:text-[10px] font-extrabold uppercase tracking-wider text-sky-400">
-                ⌨️ Bàn phím
+                ⌨️ Phím & Joystick
               </div>
               <div class="flex justify-between items-center">
                 <span class="text-slate-400">Trái / Phải</span>
@@ -1105,7 +1187,7 @@
               </div>
               <div class="flex justify-between items-center">
                 <span class="text-slate-400">Xoay gạch</span>
-                <span class="px-1.5 py-0.5 rounded bg-slate-800 text-white font-bold text-[10px]">R / ↑</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-800 text-white font-bold text-[10px]">W / R / ↑</span>
               </div>
               <div class="flex justify-between items-center">
                 <span class="text-slate-400">Đặt luôn</span>
@@ -1113,10 +1195,10 @@
               </div>
             </div>
 
-            <!-- Phần Cảm ứng điện thoại -->
+            <!-- Phần Cảm ứng trên lưới -->
             <div class="pt-1.5 border-t border-slate-700/60 space-y-1">
               <div class="text-[9.5px] sm:text-[10px] font-extrabold uppercase tracking-wider text-amber-400">
-                📱 Cảm ứng điện thoại
+                📱 Chạm trực tiếp lưới
               </div>
               <div class="text-[10px] sm:text-[11px] leading-snug text-slate-300 space-y-1">
                 <div>• <strong class="text-white">Chạm vào gạch:</strong> Xoay / đổi gạch</div>
@@ -1176,13 +1258,13 @@
 
       <!-- Nút Chơi Lại & Chọn Game -->
       <div class="w-full flex flex-col gap-2.5">
-        <button onclick="closeGameOverAndRestart()"
-          class="btn-3d w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 font-arcade font-extrabold text-white text-lg shadow-lg shadow-emerald-600/35">
+        <button type="button" onclick="closeGameOverAndRestart()"
+          class="btn-3d w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 font-arcade font-extrabold text-white text-lg tracking-wide shadow-lg shadow-emerald-600/35">
           🔄 Chơi Lại
         </button>
-        <button onclick="closeGameOverToMenu()"
-          class="btn-3d w-full py-2.5 rounded-2xl arcade-panel font-arcade font-bold text-slate-300 hover:text-white text-sm">
-          Chọn trò chơi khác
+        <button type="button" onclick="closeGameOverToMenu()"
+          class="btn-3d w-full py-2.5 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-indigo-400/35 font-arcade font-bold text-slate-200 text-sm tracking-wide">
+          🏠 Đổi Game / Người Chơi
         </button>
       </div>
     </div>
@@ -1191,149 +1273,396 @@
   <script>
     /**
      * =========================================================================
-     * 1. QUẢN LÝ HỒ SƠ & KỶ LỤC RIÊNG CHO NHIỀU NGƯỜI CHƠI (LOCALSTORAGE)
+     * 1. HỆ THỐNG ÂM THANH WEB AUDIO API (NHẠC NỀN LO-FI CHILL + SFX ĐẦM LỰC)
      * =========================================================================
      */
-    const STORAGE_KEYS = {
-      playersList: 'tljr_arcade_players_v1',
-      activePlayerId: 'tljr_arcade_active_player_v1',
-      legacyBlastBest: 'bpa_blast_best_v1',
-      legacyTetrisBest: 'bpa_tetris_best_v1'
-    };
+    const sound = (() => {
+      let ctx = null;
+      let enabled = localStorage.getItem('arcade_sound_enabled') !== 'off';
+      let bgmTimer = null;
+      let chordStep = 0;
+      let masterGain = null;
+      let bgmGain = null;
 
-    const PlayerProfileManager = {
-      players: [],
-      activeId: null,
+      // Vòng hợp âm Lo-Fi Chill êm dịu (Fmaj7 -> Em7 -> Dm9 -> Cmaj9)
+      const LOFI_CHORDS = [
+        [174.61, 220.00, 261.63, 329.63],
+        [164.81, 196.00, 246.94, 293.66],
+        [146.83, 174.61, 220.00, 261.63, 329.63],
+        [130.81, 196.00, 246.94, 293.66, 329.63]
+      ];
 
-      init() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEYS.playersList);
-          const parsed = raw ? JSON.parse(raw) : [];
-          this.players = Array.isArray(parsed) ? parsed : [];
-        } catch (e) {
-          this.players = [];
+      function init() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          ctx = new AudioCtx();
+
+          masterGain = ctx.createGain();
+          masterGain.gain.value = enabled ? 1.0 : 0.0;
+          masterGain.connect(ctx.destination);
+
+          bgmGain = ctx.createGain();
+          bgmGain.gain.value = 0.24;
+          bgmGain.connect(masterGain);
         }
-
-        if (this.players.length === 0) {
-          const oldBlast = parseInt(localStorage.getItem(STORAGE_KEYS.legacyBlastBest) || '0', 10) || 0;
-          const oldTetris = parseInt(localStorage.getItem(STORAGE_KEYS.legacyTetrisBest) || '0', 10) || 0;
-          this.players.push({
-            id: 'player_default_1',
-            name: 'Người chơi 1',
-            blastBest: oldBlast,
-            tetrisBest: oldTetris,
-            updatedAt: Date.now()
-          });
-          this.save();
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
         }
+        startBgmLoop();
+      }
 
-        const savedActiveId = localStorage.getItem(STORAGE_KEYS.activePlayerId);
-        const found = this.players.find(p => p.id === savedActiveId);
-        this.activeId = found ? found.id : this.players[0].id;
-        localStorage.setItem(STORAGE_KEYS.activePlayerId, this.activeId);
-      },
+      function playLofiChord() {
+        if (!ctx || !enabled || ctx.state !== 'running') return;
+        const now = ctx.currentTime;
+        const chord = LOFI_CHORDS[chordStep % LOFI_CHORDS.length];
+        chordStep++;
 
-      save() {
-        try {
-          localStorage.setItem(STORAGE_KEYS.playersList, JSON.stringify(this.players));
-          if (this.activeId) {
-            localStorage.setItem(STORAGE_KEYS.activePlayerId, this.activeId);
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(640, now);
+        filter.Q.setValueAtTime(1.2, now);
+
+        const delay = ctx.createDelay();
+        delay.delayTime.setValueAtTime(0.28, now);
+        const feedback = ctx.createGain();
+        feedback.gain.setValueAtTime(0.25, now);
+        delay.connect(feedback);
+        feedback.connect(delay);
+
+        filter.connect(bgmGain);
+        filter.connect(delay);
+        delay.connect(bgmGain);
+
+        chord.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const noteGain = ctx.createGain();
+          osc.type = idx % 2 === 0 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.035);
+          osc.detune.setValueAtTime((idx - 1.5) * 4, now);
+
+          const start = now + idx * 0.035;
+          noteGain.gain.setValueAtTime(0.0001, start);
+          noteGain.gain.linearRampToValueAtTime(0.038, start + 0.18);
+          noteGain.gain.exponentialRampToValueAtTime(0.0008, start + 2.55);
+
+          osc.connect(noteGain);
+          noteGain.connect(filter);
+          osc.start(start);
+          osc.stop(start + 2.65);
+        });
+      }
+
+      function startBgmLoop() {
+        if (bgmTimer !== null) return;
+        playLofiChord();
+        bgmTimer = setInterval(() => {
+          if (enabled && ctx && ctx.state === 'running') {
+            playLofiChord();
           }
-        } catch (e) {}
-      },
+        }, 2700);
+      }
 
-      getActivePlayer() {
-        let p = this.players.find(item => item.id === this.activeId);
-        if (!p) {
-          p = this.players[0];
-          this.activeId = p.id;
+      function playTone(freqStart, freqEnd, duration, type = 'sine', vol = 0.2, delayOffset = 0) {
+        init();
+        if (!ctx || !enabled) return;
+        const now = ctx.currentTime + delayOffset;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freqStart, now);
+        if (freqEnd !== freqStart) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
         }
-        return p;
-      },
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
 
-      selectOrCreateByName(rawName) {
-        const cleanName = (rawName || '').trim().replace(/\s+/g, ' ').slice(0, 20);
-        if (!cleanName) return this.getActivePlayer();
+      function playClickNoise(duration = 0.035, centerFreq = 950, vol = 0.16) {
+        init();
+        if (!ctx || !enabled) return;
+        const now = ctx.currentTime;
+        const sampleCount = Math.floor(ctx.sampleRate * duration);
+        const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < sampleCount; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sampleCount * 0.35));
+        }
 
-        const existing = this.players.find(
-          p => p.name.toLowerCase() === cleanName.toLowerCase()
-        );
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
 
-        if (existing) {
-          existing.name = cleanName;
-          existing.updatedAt = Date.now();
-          this.activeId = existing.id;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(centerFreq, now);
+        filter.Q.setValueAtTime(1.8, now);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterGain);
+        noise.start(now);
+      }
+
+      function place() {
+        playTone(138, 42, 0.14, 'sine', 0.42);
+        playTone(215, 78, 0.09, 'triangle', 0.24);
+        playClickNoise(0.038, 920, 0.18);
+      }
+
+      function hardDrop() {
+        playTone(165, 36, 0.17, 'sine', 0.48);
+        playTone(250, 68, 0.11, 'triangle', 0.28);
+        playClickNoise(0.045, 780, 0.22);
+      }
+
+      function pickup() {
+        playTone(320, 520, 0.065, 'sine', 0.16);
+      }
+
+      function move() {
+        playTone(260, 210, 0.035, 'triangle', 0.11);
+      }
+
+      function rotate() {
+        playTone(370, 610, 0.065, 'sine', 0.15);
+      }
+
+      function clear(combo = 1) {
+        const pitchBoost = Math.min(1.65, 1 + (combo - 1) * 0.1);
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => {
+          playTone(n * pitchBoost, n * pitchBoost * 1.03, 0.16, 'triangle', 0.18, idx * 0.045);
+        });
+      }
+
+      function allClearFanfare() {
+        const notes = [523.25, 659.25, 783.99, 987.77, 1046.5];
+        notes.forEach((n, idx) => {
+          playTone(n, n * 1.02, 0.26, 'triangle', 0.22, idx * 0.065);
+        });
+      }
+
+      function playPop(pitch = 1) {
+        playTone(420 * pitch, 680 * pitch, 0.08, 'sine', 0.18);
+      }
+
+      function playStartFanfare() {
+        const notes = [392.0, 493.88, 587.33, 783.99];
+        notes.forEach((n, idx) => {
+          playTone(n, n, 0.18, 'triangle', 0.19, idx * 0.06);
+        });
+      }
+
+      function gameOver() {
+        const notes = [329.63, 293.66, 261.63, 220.0];
+        notes.forEach((n, idx) => {
+          playTone(n, n * 0.94, 0.24, 'sawtooth', 0.12, idx * 0.14);
+        });
+      }
+
+      function setEnabled(val) {
+        enabled = val;
+        localStorage.setItem('arcade_sound_enabled', enabled ? 'on' : 'off');
+        if (masterGain && ctx) {
+          masterGain.gain.setValueAtTime(enabled ? 1.0 : 0.0, ctx.currentTime);
+        }
+        if (enabled) {
+          init();
+        }
+        updateSoundIcon();
+      }
+
+      function isEnabled() {
+        return enabled;
+      }
+
+      function updateSoundIcon() {
+        const onIcon = document.getElementById('icon-sound-on');
+        const offIcon = document.getElementById('icon-sound-off');
+        if (!onIcon || !offIcon) return;
+        if (enabled) {
+          onIcon.classList.remove('hidden');
+          offIcon.classList.add('hidden');
         } else {
-          const newPlayer = {
-            id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-            name: cleanName,
-            blastBest: 0,
-            tetrisBest: 0,
-            updatedAt: Date.now()
-          };
-          this.players.unshift(newPlayer);
-          this.activeId = newPlayer.id;
-        }
-
-        this.save();
-        this.syncGamesWithActivePlayer();
-        return this.getActivePlayer();
-      },
-
-      selectById(id) {
-        const found = this.players.find(p => p.id === id);
-        if (!found) return;
-        found.updatedAt = Date.now();
-        this.activeId = found.id;
-        this.save();
-        this.syncGamesWithActivePlayer();
-      },
-
-      deleteById(id) {
-        if (this.players.length <= 1) return;
-        this.players = this.players.filter(p => p.id !== id);
-        if (this.activeId === id) {
-          this.activeId = this.players[0].id;
-        }
-        this.save();
-        this.syncGamesWithActivePlayer();
-      },
-
-      syncGamesWithActivePlayer() {
-        updateScoreHeaders();
-        renderPlayerProfileUI();
-        if (blastGame && !blastGame.isGameOver && blastGame.score === 0) {
-          blastGame.updateUI();
-        }
-        if (tetrisGame && !tetrisGame.isGameOver && tetrisGame.score === 0) {
-          tetrisGame.updateUI();
+          onIcon.classList.add('hidden');
+          offIcon.classList.remove('hidden');
         }
       }
-    };
 
-    function getBestScore(game) {
-      const player = PlayerProfileManager.getActivePlayer();
-      if (!player) return 0;
-      return game === 'blast' ? (player.blastBest || 0) : (player.tetrisBest || 0);
+      return {
+        init,
+        place,
+        hardDrop,
+        pickup,
+        move,
+        rotate,
+        clear,
+        allClearFanfare,
+        playPop,
+        playStartFanfare,
+        gameOver,
+        setEnabled,
+        isEnabled,
+        updateSoundIcon
+      };
+    })();
+
+    function toggleSound() {
+      sound.setEnabled(!sound.isEnabled());
+      if (sound.isEnabled()) {
+        sound.playPop(1.1);
+      }
     }
 
-    function recordGameScore(game, score) {
-      if (score <= 0) return false;
+    /**
+     * =========================================================================
+     * 2. QUẢN LÝ HỒ SƠ NHIỀU NGƯỜI CHƠI & KỶ LỤC RIÊNG TỪNG NGƯỜI
+     * =========================================================================
+     */
+    const PlayerProfileManager = (() => {
+      const STORAGE_KEY = 'toan_lee_ji_arcade_profiles_v1';
+      let state = {
+        activeId: 'default-1',
+        players: [
+          { id: 'default-1', name: 'Người chơi 1', blastBest: 0, tetrisBest: 0 }
+        ]
+      };
+
+      function init() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.players) && parsed.players.length > 0) {
+              state = parsed;
+            }
+          }
+        } catch (_) {}
+        if (!state.players.some(p => p.id === state.activeId)) {
+          state.activeId = state.players[0].id;
+        }
+        save();
+        sound.updateSoundIcon();
+      }
+
+      function save() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      function getActivePlayer() {
+        return state.players.find(p => p.id === state.activeId) || state.players[0];
+      }
+
+      function getAllPlayers() {
+        return state.players;
+      }
+
+      function selectById(id) {
+        if (!state.players.some(p => p.id === id)) return;
+        state.activeId = id;
+        save();
+        updateScoreHeaders();
+        renderPlayerProfileUI();
+      }
+
+      function selectOrCreateByName(rawName) {
+        const cleanName = (rawName || '').trim().slice(0, 20);
+        if (!cleanName) return;
+
+        const existing = state.players.find(
+          p => p.name.toLowerCase() === cleanName.toLowerCase()
+        );
+        if (existing) {
+          state.activeId = existing.id;
+        } else {
+          const newPlayer = {
+            id: 'p_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+            name: cleanName,
+            blastBest: 0,
+            tetrisBest: 0
+          };
+          state.players.unshift(newPlayer);
+          if (state.players.length > 15) {
+            state.players.pop();
+          }
+          state.activeId = newPlayer.id;
+        }
+        save();
+        updateScoreHeaders();
+        renderPlayerProfileUI();
+      }
+
+      function deleteById(id) {
+        if (state.players.length <= 1) return;
+        state.players = state.players.filter(p => p.id !== id);
+        if (!state.players.some(p => p.id === state.activeId)) {
+          state.activeId = state.players[0].id;
+        }
+        save();
+        updateScoreHeaders();
+        renderPlayerProfileUI();
+      }
+
+      return {
+        init,
+        save,
+        getActivePlayer,
+        getAllPlayers,
+        selectById,
+        selectOrCreateByName,
+        deleteById
+      };
+    })();
+
+    function getBestScore(mode) {
+      const player = PlayerProfileManager.getActivePlayer();
+      if (!player) return 0;
+      return mode === 'blast' ? (player.blastBest || 0) : (player.tetrisBest || 0);
+    }
+
+    function recordGameScore(mode, score) {
       const player = PlayerProfileManager.getActivePlayer();
       if (!player) return false;
-
-      const field = game === 'blast' ? 'blastBest' : 'tetrisBest';
-      const prevBest = player[field] || 0;
-      const isNewBest = score > prevBest;
-
-      if (isNewBest) {
-        player[field] = score;
-        player.updatedAt = Date.now();
+      const key = mode === 'blast' ? 'blastBest' : 'tetrisBest';
+      if (score > (player[key] || 0)) {
+        player[key] = score;
         PlayerProfileManager.save();
+        updateScoreHeaders();
+        renderPlayerProfileUI();
+        return true;
       }
-      updateScoreHeaders();
-      renderPlayerProfileUI();
-      return isNewBest;
+      return false;
+    }
+
+    function updateScoreHeaders() {
+      const player = PlayerProfileManager.getActivePlayer();
+      const name = player ? player.name : 'Người chơi 1';
+      const blastBest = getBestScore('blast').toLocaleString('vi-VN');
+      const tetrisBest = getBestScore('tetris').toLocaleString('vi-VN');
+
+      const headerNameEl = document.getElementById('header-player-name');
+      const activeBadgeEl = document.getElementById('active-player-badge');
+      const selectBlastEl = document.getElementById('select-blast-best');
+      const selectTetrisEl = document.getElementById('select-tetris-best');
+      const blastBestEl = document.getElementById('blast-best');
+      const tetrisBestEl = document.getElementById('tetris-best');
+
+      if (headerNameEl) headerNameEl.textContent = name;
+      if (activeBadgeEl) activeBadgeEl.textContent = name;
+      if (selectBlastEl) selectBlastEl.textContent = blastBest;
+      if (selectTetrisEl) selectTetrisEl.textContent = tetrisBest;
+      if (blastBestEl) blastBestEl.textContent = blastBest;
+      if (tetrisBestEl) tetrisBestEl.textContent = tetrisBest;
     }
 
     function escapeHtml(str) {
@@ -1344,511 +1673,798 @@
         .replace(/"/g, '&quot;');
     }
 
-    function updateScoreHeaders() {
-      const player = PlayerProfileManager.getActivePlayer();
-      const playerName = player ? player.name : 'Người chơi 1';
-      const blastBest = getBestScore('blast').toLocaleString('vi-VN');
-      const tetrisBest = getBestScore('tetris').toLocaleString('vi-VN');
-
-      const headerNameEl = document.getElementById('header-player-name');
-      const activeBadgeEl = document.getElementById('active-player-badge');
-      if (headerNameEl) headerNameEl.textContent = playerName;
-      if (activeBadgeEl) activeBadgeEl.textContent = playerName;
-
-      document.getElementById('blast-best').textContent = blastBest;
-      document.getElementById('tetris-best').textContent = tetrisBest;
-      document.getElementById('select-blast-best').textContent = blastBest;
-      document.getElementById('select-tetris-best').textContent = tetrisBest;
-    }
-
     function renderPlayerProfileUI() {
+      const players = PlayerProfileManager.getAllPlayers();
+      const active = PlayerProfileManager.getActivePlayer();
       const chipsContainer = document.getElementById('player-chips-list');
-      const tableContainer = document.getElementById('players-records-table');
       const countLabel = document.getElementById('player-count-label');
-      if (!chipsContainer || !tableContainer) return;
+      const recordsTable = document.getElementById('players-records-table');
 
-      const activePlayer = PlayerProfileManager.getActivePlayer();
-      const players = PlayerProfileManager.players;
-      if (countLabel) countLabel.textContent = `${players.length} hồ sơ`;
+      if (countLabel) {
+        countLabel.textContent = `${players.length} hồ sơ`;
+      }
 
-      chipsContainer.innerHTML = players.map(p => {
-        const isActive = p.id === activePlayer.id;
-        const activeStyle = isActive
-          ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 border-amber-200 font-extrabold shadow-md'
-          : 'bg-slate-900/80 hover:bg-slate-800 text-slate-200 border-slate-600/60 font-semibold';
-        const canDelete = players.length > 1;
+      if (chipsContainer) {
+        chipsContainer.innerHTML = players.map(p => {
+          const isActive = active && p.id === active.id;
+          const baseCls = isActive
+            ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold border-amber-200 shadow'
+            : 'bg-slate-900/80 hover:bg-slate-800 text-slate-200 font-semibold border-indigo-400/35';
+          const deleteBtn = players.length > 1
+            ? `<span onclick="event.stopPropagation(); PlayerProfileManager.deleteById('${p.id}'); sound.move();" title="Xóa hồ sơ" class="ml-1.5 px-1 rounded hover:bg-black/25 text-[10px]">✕</span>`
+            : '';
+          return `<button type="button" onclick="PlayerProfileManager.selectById('${p.id}'); sound.playPop(1.05);"
+            class="inline-flex items-center px-2.5 py-1 rounded-full border text-[11px] transition ${baseCls}">
+            <span>${escapeHtml(p.name)}</span>${deleteBtn}
+          </button>`;
+        }).join('');
+      }
 
-        return `
-          <div class="inline-flex items-center rounded-full border text-xs transition-all overflow-hidden ${activeStyle}">
-            <button type="button" onclick="selectPlayerChip('${p.id}')" class="px-3 py-1 flex items-center gap-1 cursor-pointer">
-              <span>${isActive ? '✔' : '👤'}</span>
-              <span>${escapeHtml(p.name)}</span>
-            </button>
-            ${canDelete ? `
-              <button type="button" onclick="deletePlayerChip('${p.id}')" title="Xóa hồ sơ ${escapeHtml(p.name)}"
-                class="pr-2 pl-1 py-1 opacity-70 hover:opacity-100 font-bold cursor-pointer">
-                ×
-              </button>
-            ` : ''}
-          </div>
-        `;
-      }).join('');
-
-      const sorted = [...players].sort((a, b) => (b.blastBest + b.tetrisBest) - (a.blastBest + a.tetrisBest));
-      tableContainer.innerHTML = sorted.map((p, idx) => {
-        const isActive = p.id === activePlayer.id;
-        const rowBg = isActive
-          ? 'bg-indigo-900/65 border-sky-400/50'
-          : 'bg-slate-950/55 border-slate-800/80';
-        const rankIcon = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
-
-        return `
-          <div onclick="selectPlayerChip('${p.id}')"
-            class="flex items-center justify-between px-2.5 py-1.5 rounded-xl border text-xs cursor-pointer hover:border-sky-400/40 transition-colors ${rowBg}">
-            <div class="flex items-center gap-1.5 min-w-0 pr-2">
-              <span class="font-bold text-amber-300 shrink-0">${rankIcon}</span>
-              <span class="font-bold text-white truncate">${escapeHtml(p.name)}</span>
-            </div>
-            <div class="flex items-center gap-2.5 shrink-0 font-arcade text-xs sm:text-sm">
-              <span class="text-pink-300" title="Kỷ lục Block Blast">🧩 ${Number(p.blastBest || 0).toLocaleString('vi-VN')}</span>
-              <span class="text-cyan-300" title="Kỷ lục Tetris">🧱 ${Number(p.tetrisBest || 0).toLocaleString('vi-VN')}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
+      if (recordsTable) {
+        recordsTable.innerHTML = players.map(p => {
+          const isActive = active && p.id === active.id;
+          return `<div onclick="PlayerProfileManager.selectById('${p.id}'); sound.playPop(1.05);"
+            class="flex items-center justify-between px-2.5 py-1 rounded-lg text-[11px] cursor-pointer transition ${
+              isActive ? 'bg-indigo-900/75 border border-sky-400/45 text-white font-bold' : 'bg-slate-950/55 hover:bg-slate-900 text-slate-300'
+            }">
+            <span class="truncate pr-2">${isActive ? '▶ ' : ''}${escapeHtml(p.name)}</span>
+            <span class="flex items-center gap-2.5 shrink-0 font-mono text-[10.5px]">
+              <span class="text-pink-300">🧩 ${(p.blastBest || 0).toLocaleString('vi-VN')}</span>
+              <span class="text-sky-300">🧱 ${(p.tetrisBest || 0).toLocaleString('vi-VN')}</span>
+            </span>
+          </div>`;
+        }).join('');
+      }
     }
 
     function handlePlayerFormSubmit(e) {
       e.preventDefault();
       const input = document.getElementById('player-name-input');
       if (!input) return;
-      const name = input.value.trim();
-      if (!name) return;
-
-      PlayerProfileManager.selectOrCreateByName(name);
-      input.value = '';
-      sound.pickup();
+      const val = input.value.trim();
+      if (val) {
+        PlayerProfileManager.selectOrCreateByName(val);
+        input.value = '';
+        sound.playPop(1.15);
+      }
     }
 
-    function selectPlayerChip(id) {
-      PlayerProfileManager.selectById(id);
+    /**
+     * =========================================================================
+     * 3. XE JDM PIXEL ART, KHÓI 6 KHUNG HÌNH & PHÁO HOA ĐA SẮC TƯƠNG TÁC
+     * =========================================================================
+     */
+    const JdmFireworkSystem = (() => {
+      const CAR_PIXEL_SIZE = 3;
+      const SMOKE_PIXEL_SIZE = 2;
+
+      const COLOR_PALETTES = [
+        [0, 35, 55, 330],
+        [185, 215, 285, 320],
+        [45, 130, 175, 200],
+        [0, 45, 90, 140, 195, 265, 315],
+        [25, 48, 300, 345],
+        [160, 190, 45, 335]
+      ];
+
+      function rand(min, max) {
+        return Math.random() * (max - min) + min;
+      }
+
+      // 1. Sprite xe JDM Pixel Art 2D Top-View (Trắng - Sọc Xanh)
+      function createCarSprite() {
+        const palette = {
+          W: '#f4f6fa',
+          S: '#b8c0cc',
+          D: '#7c8594',
+          B: '#0033ff',
+          K: '#14161d',
+          T: '#0f1014',
+          H: '#fff59d',
+          R: '#ff2a2a'
+        };
+
+        const grid = [
+          '......WWBWBWW......',
+          '....HHWWBWBWWHH....',
+          '...SWWWWBWBWWWWS...',
+          '...SWWWWBWBWWWWS...',
+          '..TSWWWWBWBWWWWST..',
+          '..TSWDSWBWBWSDWST..',
+          '..TSWDSWBWBWSDWST..',
+          '..TSWWWWBWBWWWWST..',
+          '...SWWWWBWBWWWWS...',
+          '...SWKKKKKKKKKWS...',
+          'KKSSKKKKKKKKKKKSSKK',
+          '..SSKKKKKKKKKKKSS..',
+          '...SKWWWBWBWWWKS...',
+          '...SKWWWBWBWWWKS...',
+          '...SKWWWBWBWWWKS...',
+          '...SKWWWBWBWWWKS...',
+          '...SKWWWBWBWWWKS...',
+          '...SKWWWBWBWWWKS...',
+          '...SKKKKKKKKKKKS...',
+          '...SKKKKKKKKKKKS...',
+          '..TSKKKKKKKKKKKST..',
+          '..TSWWWWBWBWWWWST..',
+          '..TSWWWWBWBWWWWST..',
+          '..TSWWWWBWBWWWWST..',
+          '...SWWWWBWBWWWWS...',
+          '...SWWWWBWBWWWWS...',
+          '....RRWWBWBWWRR....',
+          '.....SWWBWBWWS.....'
+        ];
+
+        const offscreen = document.createElement('canvas');
+        offscreen.width = grid[0].length;
+        offscreen.height = grid.length;
+        const octx = offscreen.getContext('2d');
+
+        for (let y = 0; y < grid.length; y++) {
+          for (let x = 0; x < grid[y].length; x++) {
+            const ch = grid[y][x];
+            if (palette[ch]) {
+              octx.fillStyle = palette[ch];
+              octx.fillRect(x, y, 1, 1);
+            }
+          }
+        }
+        return offscreen;
+      }
+
+      // Tạo sprite hình bóng (silhouette) từ sprite xe gốc
+      function createTintedCarSprite(baseSprite, fillStyle) {
+        const off = document.createElement('canvas');
+        off.width = baseSprite.width;
+        off.height = baseSprite.height;
+        const octx = off.getContext('2d');
+        octx.drawImage(baseSprite, 0, 0);
+        octx.globalCompositeOperation = 'source-in';
+        octx.fillStyle = fillStyle;
+        octx.fillRect(0, 0, off.width, off.height);
+        return off;
+      }
+
+      // 2. Bộ 6 khung hình khói pixel bám đuôi xe
+      function createSmokeFrames() {
+        const palette = {
+          O: '#d8e1ee',
+          M: '#eef3fb',
+          L: '#ffffff'
+        };
+
+        const rawFrames = [
+          [
+            '........................',
+            '........................',
+            '........................',
+            '........................',
+            '........................',
+            '........................',
+            '............OOO.........',
+            '.......OOOOOLLLOOO......',
+            '......OLLLLOMMMLLLO.....',
+            '.....OLLMLLOMMMLLMOO....',
+            '.....OMMMMOOOOOOMMMO....',
+            '.....OMLLLOLLLLOLLMO....',
+            '.....OMMMMOLLMMOMMMO....',
+            '......OMMMOOMMMOMMO.....',
+            '.......OOOO.OOOOOO......',
+            '........................',
+            '........................',
+            '........................',
+            '........................',
+            '........................',
+            '........................',
+            '........................',
+            '........................',
+            '........................'
+          ],
+          [
+            '........................',
+            '........................',
+            '........................',
+            '.......OOOO....OOOO.....',
+            '......OLLLLOOOOLLLLO....',
+            '.....OLLLLLOLLLOLLMMO...',
+            '.....OLLMLLOMMMOLLMMO...',
+            '....OOMMMMOOOOOOMMMMOO..',
+            '...OLLLLLOLLLLLOLLLLLLO.',
+            '...OLLMLLOMMLLMOLLMLLMO.',
+            '...OMMMMOOOMMMOOOMMMMOO.',
+            '....OMLLLOOMMMOOOMLLMO..',
+            '....OMMMMOMMMMMOMMMMMO..',
+            '.....OMMMOOMMMOOMMMMO...',
+            '......OOOO.OMMO.OOOO....',
+            '...........OMMO.........',
+            '............OMO.........',
+            '............OO..........',
+            '.............O..........',
+            '........................',
+            '........................',
+            '........................',
+            '........................',
+            '........................'
+          ],
+          [
+            '........................',
+            '........OOOO.OOOO.......',
+            '......OOLLLLLLLLLLOO....',
+            '....OOLLMMLLOOLLMMLLOO..',
+            '...OLLLLMMLLOOLLMMLLLLO.',
+            '..OLLMLLMMMOOOOOMMMLLLMO',
+            '.OLLLLMMOOLLLLLLOOOMMLLO',
+            '.OLLMLLMOLLMMLLMMOLLMMMO',
+            '.OMMMMMMOLLMMLLMMOOMMMMO',
+            '.OLLLLLLOOOMMMMMOOLLLLLO',
+            '.OLLMLLMMOOLLLLLOOLLMLLO',
+            '..OMMMMMMOLLMMLLMOOMMMO.',
+            '..OLLLLLLOMMMMMMMOLLLLMO',
+            '...OMMMMMOOMMMMMOOMMMMO.',
+            '....OOOOO..OMMMO..OOOO..',
+            '...........OMMMO........',
+            '...........OMMO.........',
+            '............OMO.........',
+            '............OO..........',
+            '.............O..........',
+            '........................',
+            '........................',
+            '........................',
+            '........................'
+          ],
+          [
+            '.......OOOO...OOOO......',
+            '.....OOLLLLOOOLLLLOO....',
+            '...OOLLMMLLOOOLLMMLLOO..',
+            '..OLLLLMMLLOMMLLMMLLLLO.',
+            '.OLLMLLMMMOOOMMMMMMLLLMO',
+            'OLLLLMMOOLLLLLLOOOMMMLLO',
+            'OLLMLLMOLLMMLLMMOLLMMMMO',
+            'OMMMMMMOLLMMLLMMOOMMMMMO',
+            'OLLLLLLOOOMMMMMOOLLLLLLO',
+            'OLLMLLMMOOLLLLLOOLLMLLMO',
+            '.OMMMMMMOLLMMLLMOOMMMMO.',
+            '.OLLLLLLOMMMMMMMOLLLLMO.',
+            '..OMMMMMOOMMMMMOOMMMMO..',
+            '...OOOOO..OMMMO..OOOO...',
+            '..........OMMMO.........',
+            '..........OMMO..........',
+            '...........OMO..........',
+            '...........OM...........',
+            '............O...........',
+            '............O...........',
+            '........................',
+            '........................',
+            '........................',
+            '........................'
+          ],
+          [
+            '........................',
+            '........................',
+            '.....O.....OOO.....O....',
+            '.........OOLLLOO........',
+            '....O...OLLMLLMMO...O...',
+            '......OOOMMMMMMMOOO.....',
+            '.....OLLLLOOLLLOLLMO....',
+            '....OLLMLLOMMMMOMMMO..O.',
+            '..O.OMMMMOOLLLLOMMMO....',
+            '....OLLLLOMMMMMOMLLMO...',
+            '.....OMMMO.OOOO.OMMMO...',
+            '......OOO..OMMO..OOO....',
+            '...O.......OMMO.....O...',
+            '......O.....OO..........',
+            '........................',
+            '........................',
+            '........................',
+            '........................',
+            '........................',
+            '........................',
+            '........................',
+            '........................',
+            '........................',
+            '........................'
+          ],
+          [
+            '........................',
+            '........................',
+            '........................',
+            '........................',
+            '........................',
+            '......O.....OO.....O....',
+            '.........O.OMMO.........',
+            '.....OO...OMLLMO..OO....',
+            '....OMMO..OMMMMO.OMMO...',
+            '..O..OO..OMLLLLMO.OO..O.',
+            '......OO..OMMMMO..OO....',
+            '.....OMMO..OOOO..OMMO...',
+            '......OO....OO....OO....',
+            '........................',
+            '........................',
+            '........................',
+            '........................',
+            '........................',
+            '........................',
+            '........................',
+            '........................',
+            '........................',
+            '........................',
+            '........................'
+          ]
+        ];
+
+        return rawFrames.map((grid) => {
+          const off = document.createElement('canvas');
+          off.width = grid[0].length;
+          off.height = grid.length;
+          const octx = off.getContext('2d');
+
+          for (let y = 0; y < grid.length; y++) {
+            for (let x = 0; x < grid[y].length; x++) {
+              const ch = grid[y][x];
+              if (palette[ch]) {
+                octx.fillStyle = palette[ch];
+                octx.fillRect(x, y, 1, 1);
+              }
+            }
+          }
+          return off;
+        });
+      }
+
+      const carSprite = createCarSprite();
+      const carShadowSprite = createTintedCarSprite(carSprite, 'rgba(3, 8, 26, 0.62)');
+      const carGhostSprite = createTintedCarSprite(carSprite, 'rgba(125, 211, 252, 0.85)');
+      const smokeFrames = createSmokeFrames();
+      const smokes = [];
+      const carAfterimages = [];
+      const fireworks = [];
+      const particles = [];
+
+      // Canvas phụ giữ vệt sáng pháo hoa mượt mà trên nền trong suốt
+      const trailCanvas = document.createElement('canvas');
+      const trailCtx = trailCanvas.getContext('2d');
+
+      const pointer = {
+        x: window.innerWidth / 2,
+        y: window.innerHeight * 0.78,
+        active: false,
+        lastMoveTime: 0
+      };
+
+      const car = {
+        x: window.innerWidth * 0.22,
+        y: window.innerHeight * 0.82,
+        vx: 0,
+        vy: 0,
+        angle: -Math.PI / 2,
+        distAccum: 0,
+        ghostAccum: 0,
+        patrolPhase: 0,
+        orbitAngle: 0
+      };
+
+      let autoLaunchTimer = 0;
+      let enabled = localStorage.getItem('arcade_jdm_fx') !== 'off';
+
+      class PixelSmokePuff {
+        constructor(x, y, vx, vy, angle) {
+          this.x = x;
+          this.y = y;
+          this.vx = vx;
+          this.vy = vy;
+          this.angle = angle + Math.PI / 2 + rand(-0.2, 0.2);
+          this.age = 0;
+          this.maxAge = 20;
+        }
+
+        update(index) {
+          this.x += this.vx;
+          this.y += this.vy;
+          this.vx *= 0.925;
+          this.vy *= 0.925;
+          this.age++;
+          if (this.age >= this.maxAge) {
+            smokes.splice(index, 1);
+          }
+        }
+
+        draw(ctx) {
+          const progress = this.age / this.maxAge;
+          const frameIdx = Math.min(
+            smokeFrames.length - 1,
+            Math.floor(progress * smokeFrames.length)
+          );
+          const sprite = smokeFrames[frameIdx];
+          const scale = 0.68 + progress * 0.92;
+          const w = sprite.width * SMOKE_PIXEL_SIZE * scale;
+          const h = sprite.height * SMOKE_PIXEL_SIZE * scale;
+
+          ctx.save();
+          ctx.translate(this.x, this.y);
+          ctx.rotate(this.angle);
+          ctx.imageSmoothingEnabled = false;
+          ctx.globalAlpha = progress > 0.78 ? (1 - (progress - 0.78) / 0.22) * 0.98 : 0.98;
+          ctx.drawImage(sprite, -w / 2, -h / 2, w, h);
+          ctx.restore();
+        }
+      }
+
+      class Firework {
+        constructor(startX, startY, targetX, targetY) {
+          this.x = startX;
+          this.y = startY;
+          this.prevX = startX;
+          this.prevY = startY;
+          this.targetX = targetX;
+          this.targetY = targetY;
+
+          this.distanceToTarget = Math.hypot(targetX - startX, targetY - startY);
+          this.distanceTraveled = 0;
+
+          this.angle = Math.atan2(targetY - startY, targetX - startX);
+          this.speed = 3.2;
+          this.acceleration = 1.04;
+          this.palette = COLOR_PALETTES[Math.floor(Math.random() * COLOR_PALETTES.length)];
+          this.hue = this.palette[0];
+        }
+
+        update(index) {
+          this.prevX = this.x;
+          this.prevY = this.y;
+
+          this.speed *= this.acceleration;
+          const vx = Math.cos(this.angle) * this.speed;
+          const vy = Math.sin(this.angle) * this.speed;
+
+          this.x += vx;
+          this.y += vy;
+          this.distanceTraveled += Math.hypot(vx, vy);
+
+          if (this.distanceTraveled >= this.distanceToTarget) {
+            explode(this.targetX, this.targetY, this.palette);
+            fireworks.splice(index, 1);
+          }
+        }
+
+        draw(ctx) {
+          ctx.beginPath();
+          ctx.moveTo(this.prevX, this.prevY);
+          ctx.lineTo(this.x, this.y);
+          ctx.strokeStyle = `hsl(${this.hue}, 100%, 70%)`;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+      }
+
+      class Particle {
+        constructor(x, y, hue, angle, speed) {
+          this.x = x;
+          this.y = y;
+          this.prevX = x;
+          this.prevY = y;
+
+          this.vx = Math.cos(angle) * speed;
+          this.vy = Math.sin(angle) * speed;
+
+          this.friction = 0.95;
+          this.gravity = 0.055;
+          this.hue = hue + rand(-12, 12);
+          this.brightness = rand(60, 82);
+          this.alpha = 1;
+          this.decay = rand(0.011, 0.02);
+          this.twinkle = Math.random() < 0.35;
+        }
+
+        update(index) {
+          this.prevX = this.x;
+          this.prevY = this.y;
+
+          this.vx *= this.friction;
+          this.vy *= this.friction;
+          this.vy += this.gravity;
+
+          this.x += this.vx;
+          this.y += this.vy;
+          this.alpha -= this.decay;
+
+          if (this.alpha <= 0) {
+            particles.splice(index, 1);
+          }
+        }
+
+        draw(ctx) {
+          const flicker = this.twinkle && this.alpha < 0.55 ? rand(0.3, 1) : 1;
+          const currentAlpha = Math.max(0, this.alpha * flicker);
+
+          ctx.beginPath();
+          ctx.moveTo(this.prevX, this.prevY);
+          ctx.lineTo(this.x, this.y);
+          ctx.strokeStyle = `hsla(${this.hue}, 100%, ${this.brightness}%, ${currentAlpha})`;
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(this.prevX, this.prevY);
+          ctx.lineTo(this.x, this.y);
+          ctx.strokeStyle = `hsla(${this.hue}, 100%, 92%, ${currentAlpha * 0.85})`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+
+      function explode(x, y, palette) {
+        const particleCount = 105;
+        for (let i = 0; i < particleCount; i++) {
+          const baseAngle = ((Math.PI * 2) / particleCount) * i;
+          const angle = baseAngle + rand(-0.07, 0.07);
+          const speed = rand(2, 9.5);
+          const hue = palette[i % palette.length];
+          particles.push(new Particle(x, y, hue, angle, speed));
+        }
+      }
+
+      function ensureTrailSize(width, height) {
+        if (width <= 0 || height <= 0) return false;
+        if (trailCanvas.width !== width || trailCanvas.height !== height) {
+          trailCanvas.width = width;
+          trailCanvas.height = height;
+        }
+        return true;
+      }
+
+      function updateCar(width, height, isInGame) {
+        let targetX;
+        let targetY;
+
+        const idleDuration = performance.now() - pointer.lastMoveTime;
+        const isOrbitingCursor = pointer.active && idleDuration >= 2000;
+
+        if (pointer.active && !isOrbitingCursor) {
+          targetX = pointer.x;
+          targetY = pointer.y;
+          if (Math.hypot(car.x - pointer.x, car.y - pointer.y) > 4) {
+            car.orbitAngle = Math.atan2(car.y - pointer.y, car.x - pointer.x);
+          }
+        } else if (isOrbitingCursor) {
+          const orbitRadius = 76;
+          car.orbitAngle += 0.062;
+          targetX = Math.max(24, Math.min(width - 24, pointer.x + Math.cos(car.orbitAngle) * orbitRadius));
+          targetY = Math.max(24, Math.min(height - 24, pointer.y + Math.sin(car.orbitAngle) * orbitRadius));
+        } else if (isInGame) {
+          car.patrolPhase += 0.016;
+          targetX = width * 0.5 + Math.cos(car.patrolPhase) * (width * 0.42);
+          targetY = height * 0.52 + Math.sin(car.patrolPhase * 2) * (height * 0.36);
+        } else {
+          targetX = width / 2;
+          targetY = height * 0.82;
+        }
+
+        const dx = targetX - car.x;
+        const dy = targetY - car.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist > 2) {
+          const desiredAngle = Math.atan2(dy, dx);
+          let diff = desiredAngle - car.angle;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+
+          car.angle += diff * 0.45;
+
+          const maxSpeed = isOrbitingCursor ? 14 : (pointer.active ? 30 : 12);
+          const targetSpeed = Math.min((dist - 2) * 0.26, maxSpeed);
+          const targetVx = (dx / dist) * targetSpeed;
+          const targetVy = (dy / dist) * targetSpeed;
+
+          car.vx += (targetVx - car.vx) * 0.82;
+          car.vy += (targetVy - car.vy) * 0.52;
+        } else {
+          car.vx *= 0.55;
+          car.vy *= 0.55;
+        }
+
+        car.x += car.vx;
+        car.y += car.vy;
+
+        const stepDist = Math.hypot(car.vx, car.vy);
+        car.distAccum += stepDist;
+        car.ghostAccum += stepDist;
+
+        if (stepDist > 1.4 && car.ghostAccum >= 14) {
+          car.ghostAccum = 0;
+          carAfterimages.push({
+            x: car.x,
+            y: car.y,
+            angle: car.angle,
+            alpha: 0.32
+          });
+          if (carAfterimages.length > 8) {
+            carAfterimages.shift();
+          }
+        }
+
+        if (stepDist > 0.35 && car.distAccum >= 4.4) {
+          car.distAccum = 0;
+
+          const rearDist = (carSprite.height * CAR_PIXEL_SIZE) * 0.46;
+          const exhaustOffset = 6;
+          const rearX = car.x - Math.cos(car.angle) * rearDist - Math.sin(car.angle) * exhaustOffset;
+          const rearY = car.y - Math.sin(car.angle) * rearDist + Math.cos(car.angle) * exhaustOffset;
+
+          const wakePull = 0.22;
+          const exhaustKick = 0.62;
+          const smokeVx = car.vx * wakePull - Math.cos(car.angle) * exhaustKick + rand(-0.22, 0.22);
+          const smokeVy = car.vy * wakePull - Math.sin(car.angle) * exhaustKick + rand(-0.22, 0.22);
+
+          smokes.push(new PixelSmokePuff(rearX, rearY, smokeVx, smokeVy, car.angle));
+          smokes.push(new PixelSmokePuff(
+            rearX + rand(-3, 3),
+            rearY + rand(-3, 3),
+            smokeVx * 0.88 + rand(-0.25, 0.25),
+            smokeVy * 0.88 + rand(-0.25, 0.25),
+            car.angle + 0.4
+          ));
+        }
+      }
+
+      function drawCar(ctx) {
+        const w = carSprite.width * CAR_PIXEL_SIZE;
+        const h = carSprite.height * CAR_PIXEL_SIZE;
+
+        for (let i = carAfterimages.length - 1; i >= 0; i--) {
+          const ghost = carAfterimages[i];
+          ghost.alpha -= 0.032;
+          if (ghost.alpha <= 0) {
+            carAfterimages.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.translate(ghost.x, ghost.y);
+          ctx.rotate(ghost.angle + Math.PI / 2);
+          ctx.imageSmoothingEnabled = false;
+          ctx.globalAlpha = ghost.alpha;
+          ctx.drawImage(carGhostSprite, -w / 2, -h / 2, w, h);
+          ctx.restore();
+        }
+
+        const shadowOffsetBack = 8;
+        const shadowX = car.x - Math.cos(car.angle) * shadowOffsetBack;
+        const shadowY = car.y - Math.sin(car.angle) * shadowOffsetBack + 5;
+        ctx.save();
+        ctx.translate(shadowX, shadowY);
+        ctx.rotate(car.angle + Math.PI / 2);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(carShadowSprite, -w / 2, -h / 2, w, h);
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(car.x, car.y);
+        ctx.rotate(car.angle + Math.PI / 2);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(carSprite, -w / 2, -h / 2, w, h);
+        ctx.restore();
+      }
+
+      function launchTo(targetX, targetY, width = window.innerWidth, height = window.innerHeight) {
+        if (!enabled) return;
+        const startX = width / 2;
+        const startY = height;
+        fireworks.push(new Firework(startX, startY, targetX, targetY));
+      }
+
+      function celebrateBurst(count = 3) {
+        if (!enabled) return;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        for (let i = 0; i < count; i++) {
+          setTimeout(() => {
+            launchTo(rand(w * 0.16, w * 0.84), rand(h * 0.14, h * 0.46), w, h);
+          }, i * 160);
+        }
+      }
+
+      function renderFireworksLayer(ctx, width, height, { allowAutoLaunch = true } = {}) {
+        if (!enabled || width <= 0 || height <= 0) return;
+        if (!ensureTrailSize(width, height)) return;
+
+        trailCtx.globalCompositeOperation = 'destination-out';
+        trailCtx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+        trailCtx.fillRect(0, 0, width, height);
+
+        trailCtx.globalCompositeOperation = 'lighter';
+        for (let i = fireworks.length - 1; i >= 0; i--) {
+          fireworks[i].draw(trailCtx);
+          fireworks[i].update(i);
+        }
+        for (let i = particles.length - 1; i >= 0; i--) {
+          particles[i].draw(trailCtx);
+          particles[i].update(i);
+        }
+
+        if (trailCanvas.width > 0 && trailCanvas.height > 0) {
+          ctx.drawImage(trailCanvas, 0, 0);
+        }
+
+        if (allowAutoLaunch) {
+          autoLaunchTimer++;
+          if (autoLaunchTimer >= 42) {
+            launchTo(
+              rand(width * 0.18, width * 0.82),
+              rand(height * 0.14, height * 0.48),
+              width,
+              height
+            );
+            autoLaunchTimer = 0;
+          }
+        }
+      }
+
+      function renderCarLayer(ctx, width, height, { isInGame = false } = {}) {
+        if (!enabled || width <= 0 || height <= 0) return;
+
+        for (let i = smokes.length - 1; i >= 0; i--) {
+          smokes[i].update(i);
+          if (smokes[i]) smokes[i].draw(ctx);
+        }
+
+        updateCar(width, height, isInGame);
+        drawCar(ctx);
+      }
+
+      function setPointer(x, y) {
+        pointer.x = x;
+        pointer.y = y;
+        pointer.active = true;
+        pointer.lastMoveTime = performance.now();
+      }
+
+      function toggle() {
+        enabled = !enabled;
+        localStorage.setItem('arcade_jdm_fx', enabled ? 'on' : 'off');
+        updateToggleBtn();
+        if (!enabled) {
+          smokes.length = 0;
+          carAfterimages.length = 0;
+          fireworks.length = 0;
+          particles.length = 0;
+          trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
+        }
+      }
+
+      function updateToggleBtn() {
+        const btn = document.getElementById('btn-jdm-fx');
+        if (!btn) return;
+        btn.style.opacity = enabled ? '1' : '0.45';
+      }
+
+      return {
+        renderFireworksLayer,
+        renderCarLayer,
+        launchTo,
+        celebrateBurst,
+        setPointer,
+        toggle,
+        updateToggleBtn
+      };
+    })();
+
+    function toggleJdmFx() {
+      JdmFireworkSystem.toggle();
       sound.move();
     }
 
-    function deletePlayerChip(id) {
-      PlayerProfileManager.deleteById(id);
-      sound.playPop(0.85);
-    }
-
-    /**
-     * =========================================================================
-     * 2. WEB AUDIO API — NHẠC NỀN LO-FI CHILL & HIỆU ỨNG ĐẶT GẠCH CHẮC LỰC
-     * =========================================================================
-     */
-    class ArcadeSound {
-      constructor() {
-        this.ctx = null;
-        this.enabled = localStorage.getItem('arcade_sound') !== 'off';
-        this.noiseBuffer = null;
-
-        this.isMusicPlaying = false;
-        this.musicTimer = null;
-        this.musicStep = 0;
-        this.bgmGain = null;
-        this.bgmFilter = null;
-        this.bgmDelayInput = null;
-
-        this.updateUI();
-      }
-
-      init() {
-        if (!this.ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) {
-            this.ctx = new AudioCtx();
-            this.createNoiseBuffer();
-            this.setupMusicBus();
-          }
-        }
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume();
-        }
-        if (this.enabled && this.ctx && !this.isMusicPlaying) {
-          this.startMusic();
-        }
-      }
-
-      createNoiseBuffer() {
-        if (!this.ctx) return;
-        const length = Math.floor(this.ctx.sampleRate * 0.5);
-        const buffer = this.ctx.createBuffer(1, length, this.ctx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < length; i++) {
-          data[i] = Math.random() * 2 - 1;
-        }
-        this.noiseBuffer = buffer;
-      }
-
-      setupMusicBus() {
-        if (!this.ctx) return;
-        this.bgmGain = this.ctx.createGain();
-        this.bgmGain.gain.setValueAtTime(this.enabled ? 0.13 : 0.0001, this.ctx.currentTime);
-
-        this.bgmFilter = this.ctx.createBiquadFilter();
-        this.bgmFilter.type = 'lowpass';
-        this.bgmFilter.frequency.setValueAtTime(920, this.ctx.currentTime);
-        this.bgmFilter.Q.setValueAtTime(0.7, this.ctx.currentTime);
-
-        const delay = this.ctx.createDelay(1.0);
-        delay.delayTime.setValueAtTime(0.32, this.ctx.currentTime);
-        const feedback = this.ctx.createGain();
-        feedback.gain.setValueAtTime(0.28, this.ctx.currentTime);
-
-        delay.connect(feedback);
-        feedback.connect(delay);
-        delay.connect(this.bgmFilter);
-
-        this.bgmDelayInput = delay;
-        this.bgmFilter.connect(this.bgmGain);
-        this.bgmGain.connect(this.ctx.destination);
-      }
-
-      startMusic() {
-        if (!this.enabled || !this.ctx || this.isMusicPlaying) return;
-        this.isMusicPlaying = true;
-        this.musicStep = 0;
-
-        if (this.bgmGain) {
-          const now = this.ctx.currentTime;
-          this.bgmGain.gain.cancelScheduledValues(now);
-          this.bgmGain.gain.setValueAtTime(0.001, now);
-          this.bgmGain.gain.exponentialRampToValueAtTime(0.13, now + 0.8);
-        }
-
-        const stepMs = 400; // Nhịp Lo-Fi Chill ~75 BPM
-        this.scheduleChillStep();
-        this.musicTimer = setInterval(() => {
-          if (!this.enabled || document.hidden) return;
-          this.scheduleChillStep();
-        }, stepMs);
-      }
-
-      stopMusic() {
-        this.isMusicPlaying = false;
-        if (this.musicTimer) {
-          clearInterval(this.musicTimer);
-          this.musicTimer = null;
-        }
-        if (this.ctx && this.bgmGain) {
-          const now = this.ctx.currentTime;
-          this.bgmGain.gain.cancelScheduledValues(now);
-          this.bgmGain.gain.setTargetAtTime(0.0001, now, 0.08);
-        }
-      }
-
-      scheduleChillStep() {
-        if (!this.ctx || !this.enabled || this.ctx.state !== 'running') return;
-
-        // Vòng hợp âm Lo-Fi Chill ấm áp: Fmaj7 -> Em7 -> Dm9 -> Cmaj9
-        const progression = [
-          { bass: 87.31, chord: [174.61, 220.00, 261.63, 329.63], melody: [523.25, 659.25, 587.33, 440.00] },
-          { bass: 82.41, chord: [164.81, 196.00, 246.94, 293.66], melody: [493.88, 587.33, 659.25, 392.00] },
-          { bass: 73.42, chord: [146.83, 174.61, 220.00, 329.63], melody: [523.25, 440.00, 392.00, 349.23] },
-          { bass: 65.41, chord: [130.81, 164.81, 196.00, 293.66], melody: [392.00, 493.88, 523.25, 659.25] }
-        ];
-
-        const step = this.musicStep % 32;
-        const barIndex = Math.floor(step / 8);
-        const beatInBar = step % 8;
-        const current = progression[barIndex];
-        const now = this.ctx.currentTime;
-
-        if (beatInBar === 0) {
-          this.playChillChord(current.chord, now, 3.0);
-          this.playChillBass(current.bass, now, 2.6);
-        } else if (beatInBar === 5) {
-          this.playChillBass(current.bass * 1.5, now, 0.9);
-        }
-
-        if (beatInBar === 2 || beatInBar === 4 || beatInBar === 7) {
-          if (Math.random() < 0.78) {
-            const noteFreq = current.melody[Math.floor(Math.random() * current.melody.length)];
-            this.playChillMelodyNote(noteFreq, now, 1.1);
-          }
-        }
-
-        if ((beatInBar === 2 || beatInBar === 6) && this.noiseBuffer) {
-          this.playChillHat(now);
-        }
-
-        this.musicStep = (this.musicStep + 1) % 32;
-      }
-
-      playChillChord(freqs, startTime, duration) {
-        if (!this.ctx || !this.bgmFilter) return;
-        freqs.forEach((freq, i) => {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = i % 2 === 0 ? 'triangle' : 'sine';
-          osc.frequency.setValueAtTime(freq, startTime);
-
-          gain.gain.setValueAtTime(0.0001, startTime);
-          gain.gain.linearRampToValueAtTime(0.11, startTime + 0.22);
-          gain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
-
-          osc.connect(gain);
-          gain.connect(this.bgmFilter);
-          if (this.bgmDelayInput) gain.connect(this.bgmDelayInput);
-
-          osc.start(startTime);
-          osc.stop(startTime + duration + 0.05);
-        });
-      }
-
-      playChillBass(freq, startTime, duration) {
-        if (!this.ctx || !this.bgmFilter) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, startTime);
-
-        gain.gain.setValueAtTime(0.0001, startTime);
-        gain.gain.linearRampToValueAtTime(0.24, startTime + 0.06);
-        gain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
-
-        osc.connect(gain);
-        gain.connect(this.bgmFilter);
-
-        osc.start(startTime);
-        osc.stop(startTime + duration + 0.05);
-      }
-
-      playChillMelodyNote(freq, startTime, duration) {
-        if (!this.ctx || !this.bgmFilter) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, startTime);
-
-        gain.gain.setValueAtTime(0.0001, startTime);
-        gain.gain.linearRampToValueAtTime(0.085, startTime + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.0005, startTime + duration);
-
-        osc.connect(gain);
-        gain.connect(this.bgmFilter);
-        if (this.bgmDelayInput) gain.connect(this.bgmDelayInput);
-
-        osc.start(startTime);
-        osc.stop(startTime + duration + 0.05);
-      }
-
-      playChillHat(startTime) {
-        if (!this.ctx || !this.bgmGain || !this.noiseBuffer) return;
-        const src = this.ctx.createBufferSource();
-        src.buffer = this.noiseBuffer;
-
-        const filter = this.ctx.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(4200, startTime);
-        filter.Q.setValueAtTime(1.5, startTime);
-
-        const gain = this.ctx.createGain();
-        gain.gain.setValueAtTime(0.035, startTime);
-        gain.gain.exponentialRampToValueAtTime(0.0005, startTime + 0.045);
-
-        src.connect(filter);
-        filter.connect(gain);
-        gain.connect(this.bgmGain);
-
-        src.start(startTime);
-        src.stop(startTime + 0.05);
-      }
-
-      toggle() {
-        this.enabled = !this.enabled;
-        localStorage.setItem('arcade_sound', this.enabled ? 'on' : 'off');
-        this.updateUI();
-        if (this.enabled) {
-          this.init();
-          this.startMusic();
-          this.playTone(520, 'sine', 0.08, 0.15);
-        } else {
-          this.stopMusic();
-        }
-      }
-
-      updateUI() {
-        const onIcon = document.getElementById('icon-sound-on');
-        const offIcon = document.getElementById('icon-sound-off');
-        if (!onIcon || !offIcon) return;
-        if (this.enabled) {
-          onIcon.classList.remove('hidden');
-          offIcon.classList.add('hidden');
-        } else {
-          onIcon.classList.add('hidden');
-          offIcon.classList.remove('hidden');
-        }
-      }
-
-      playTone(freq, type = 'sine', duration = 0.1, volume = 0.15, slideTo = null) {
-        if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
-
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-        if (slideTo) {
-          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
-        }
-
-        gain.gain.setValueAtTime(volume, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-
-        osc.start(now);
-        osc.stop(now + duration);
-      }
-
-      playPop(pitchMultiplier = 1) {
-        this.playTone(320 * pitchMultiplier, 'triangle', 0.11, 0.16, 680 * pitchMultiplier);
-      }
-
-      playStartFanfare() {
-        if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
-        const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
-        const now = this.ctx.currentTime;
-        notes.forEach((freq, idx) => {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'square';
-          const startTime = now + idx * 0.06;
-          osc.frequency.setValueAtTime(freq, startTime);
-          gain.gain.setValueAtTime(0.11, startTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.22);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(startTime);
-          osc.stop(startTime + 0.24);
-        });
-      }
-
-      pickup() { this.playTone(340, 'triangle', 0.07, 0.14, 520); }
-
-      // Âm thanh đặt gạch đầm, chắc và có lực (Sub-bass thump + tiếng va chạm khối rắn + tiếng cạch)
-      place() {
-        if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-
-        // 1. Lực trầm nặng (Sub-bass thump)
-        const subOsc = this.ctx.createOscillator();
-        const subGain = this.ctx.createGain();
-        subOsc.type = 'sine';
-        subOsc.frequency.setValueAtTime(165, now);
-        subOsc.frequency.exponentialRampToValueAtTime(40, now + 0.13);
-        subGain.gain.setValueAtTime(0.42, now);
-        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-        subOsc.connect(subGain);
-        subGain.connect(this.ctx.destination);
-        subOsc.start(now);
-        subOsc.stop(now + 0.15);
-
-        // 2. Va chạm khối rắn (Mid-low body)
-        const bodyOsc = this.ctx.createOscillator();
-        const bodyGain = this.ctx.createGain();
-        bodyOsc.type = 'triangle';
-        bodyOsc.frequency.setValueAtTime(300, now);
-        bodyOsc.frequency.exponentialRampToValueAtTime(72, now + 0.065);
-        bodyGain.gain.setValueAtTime(0.26, now);
-        bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-        bodyOsc.connect(bodyGain);
-        bodyGain.connect(this.ctx.destination);
-        bodyOsc.start(now);
-        bodyOsc.stop(now + 0.075);
-
-        // 3. Tiếng "cạch" dứt khoát khi khớp lưới
-        if (this.noiseBuffer) {
-          const snap = this.ctx.createBufferSource();
-          snap.buffer = this.noiseBuffer;
-
-          const filter = this.ctx.createBiquadFilter();
-          filter.type = 'bandpass';
-          filter.frequency.setValueAtTime(1180, now);
-          filter.Q.setValueAtTime(1.4, now);
-
-          const snapGain = this.ctx.createGain();
-          snapGain.gain.setValueAtTime(0.25, now);
-          snapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
-
-          snap.connect(filter);
-          filter.connect(snapGain);
-          snapGain.connect(this.ctx.destination);
-          snap.start(now);
-          snap.stop(now + 0.036);
-        }
-      }
-
-      rotate() { this.playTone(460, 'triangle', 0.06, 0.12, 620); }
-      move() { this.playTone(280, 'sine', 0.035, 0.06); }
-
-      hardDrop() {
-        this.place();
-        this.playTone(135, 'square', 0.09, 0.15, 48);
-      }
-
-      clear(combo = 1) {
-        const base = 440 + Math.min(combo, 6) * 75;
-        this.playTone(base, 'triangle', 0.14, 0.18);
-        setTimeout(() => this.playTone(base * 1.25, 'triangle', 0.16, 0.18), 65);
-        if (combo >= 2) {
-          setTimeout(() => this.playTone(base * 1.5, 'sine', 0.24, 0.22), 130);
-        }
-      }
-
-      allClearFanfare() {
-        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98];
-        notes.forEach((f, idx) => {
-          setTimeout(() => this.playTone(f, 'triangle', 0.22, 0.2), idx * 65);
-        });
-      }
-
-      gameOver() {
-        const notes = [360, 310, 260, 190];
-        notes.forEach((f, idx) => {
-          setTimeout(() => this.playTone(f, 'sawtooth', 0.22, 0.13), idx * 140);
-        });
-      }
-    }
-
-    const sound = new ArcadeSound();
-    function toggleSound() { sound.toggle(); }
-
-    // Tự động kích hoạt nhạc nền Lo-Fi Chill ngay từ lần chạm / bấm phím đầu tiên
-    ['pointerdown', 'keydown'].forEach(evtName => {
-      window.addEventListener(evtName, () => {
-        if (sound.enabled) sound.init();
-      }, { once: true });
-    });
-
-    /**
-     * =========================================================================
-     * 3. MÀN HÌNH MỞ ĐẦU (TITLE SCREEN CANVAS & CHUYỂN CẢNH CHỌN GAME)
-     * =========================================================================
-     */
+    // =========================================================================
+    // 3B. MÀN HÌNH MỞ ĐẦU (TITLE SCREEN CANVAS & CHUYỂN CẢNH CHỌN GAME)
+    // =========================================================================
     const titleStageEl = document.getElementById('titleStage');
     const playHeroBtn = document.getElementById('playHeroBtn');
     const flashOverlay = document.getElementById('flashOverlay');
     const bgCanvas = document.getElementById('bgCanvas');
     const bgCtx = bgCanvas.getContext('2d');
+    const fireworksBgCanvas = document.getElementById('fireworks-bg-canvas');
+    const fireworksBgCtx = fireworksBgCanvas.getContext('2d');
+    const gameJdmCanvas = document.getElementById('game-jdm-canvas');
+    const gameJdmCtx = gameJdmCanvas.getContext('2d');
 
     let bgWidth = 0;
     let bgHeight = 0;
@@ -1860,8 +2476,20 @@
     const BG_GRID_SIZE = 64;
 
     function resizeBgCanvas() {
-      bgWidth = bgCanvas.width = window.innerWidth;
-      bgHeight = bgCanvas.height = window.innerHeight;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      if (w <= 0 || h <= 0) return;
+
+      bgWidth = bgCanvas.width = w;
+      bgHeight = bgCanvas.height = h;
+      if (fireworksBgCanvas) {
+        fireworksBgCanvas.width = w;
+        fireworksBgCanvas.height = h;
+      }
+      if (gameJdmCanvas) {
+        gameJdmCanvas.width = w;
+        gameJdmCanvas.height = h;
+      }
       glowingCells = [];
       const cellCount = Math.max(10, Math.floor((bgWidth * bgHeight) / 95000));
       for (let i = 0; i < cellCount; i++) {
@@ -1961,6 +2589,24 @@
       }
     }
 
+    window.addEventListener('mousemove', (e) => {
+      JdmFireworkSystem.setPointer(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('touchmove', (e) => {
+      if (e.touches && e.touches.length > 0) {
+        JdmFireworkSystem.setPointer(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+
+    window.addEventListener('click', (e) => {
+      if (e.target.closest('button, input, form, .tetromino-wrapper, #blast-canvas, #tetris-canvas, #tetris-joystick-canvas')) {
+        return;
+      }
+      JdmFireworkSystem.setPointer(e.clientX, e.clientY);
+      JdmFireworkSystem.launchTo(e.clientX, e.clientY, window.innerWidth, window.innerHeight);
+    });
+
     document.querySelectorAll('.tetromino-wrapper').forEach((wrapper, idx) => {
       wrapper.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -2000,6 +2646,14 @@
       if (tetrisGame && !tetrisGame.isGameOver && !tetrisGame.isPaused) {
         tetrisGame.setPaused(true);
       }
+      const appHeader = document.getElementById('app-header');
+      if (appHeader) {
+        appHeader.classList.add('hidden');
+        appHeader.classList.remove('flex');
+      }
+      document.getElementById('view-blast').classList.add('hidden');
+      document.getElementById('view-tetris').classList.add('hidden');
+
       updateScoreHeaders();
       renderPlayerProfileUI();
       titleState = 'selecting';
@@ -2021,6 +2675,13 @@
       titleState = 'playing';
       titleStageEl.classList.add('hidden-stage');
       titleStageEl.style.display = 'none';
+
+      const appHeader = document.getElementById('app-header');
+      if (appHeader) {
+        appHeader.classList.remove('hidden');
+        appHeader.classList.add('flex');
+      }
+
       switchMode(mode, true);
       if (mode === 'tetris' && tetrisGame && !tetrisGame.isGameOver) {
         tetrisGame.setPaused(false);
@@ -2166,7 +2827,6 @@
       el.classList.add('shake-effect');
     }
 
-    // Hiệu ứng nhảy điểm: phình to và trở lại bình thường ngay tức thì khi được cộng điểm
     function animateScorePop(elementId, isBigGain = false) {
       const el = document.getElementById(elementId);
       if (!el) return;
@@ -2219,7 +2879,7 @@
 
         this.particles = [];
         this.confetti = [];
-        this.canvasPopups = []; // Điểm bay nhỏ tại vị trí đặt/nổ gạch
+        this.canvasPopups = [];
 
         this.layout = {
           width: 360,
@@ -2501,7 +3161,7 @@
 
           const lineBonus = totalLines * 100 * totalLines;
           const comboBonus = this.combo > 1 ? this.combo * 50 : 0;
-          const wasDangerClutch = filledBeforeClear + placedCells >= 46; // Gỡ nguy hiểm khi bàn cờ đầy >72%
+          const wasDangerClutch = filledBeforeClear + placedCells >= 46;
           const clutchBonus = wasDangerClutch ? 300 : 0;
           const gained = lineBonus + comboBonus + clutchBonus;
           this.score += gained;
@@ -2521,6 +3181,7 @@
             sound.allClearFanfare();
             triggerShake('blast-stage');
             this.triggerAllClearCelebration();
+            JdmFireworkSystem.celebrateBurst(4);
           } else {
             sound.clear(this.combo);
             if (totalLines >= 2 || this.combo >= 2 || wasDangerClutch) {
@@ -2694,7 +3355,6 @@
         const filledCount = this.getFilledCellCount();
         const isDanger = filledCount >= 48;
 
-        // 1. Nền bàn cờ 8x8 (viền phát sáng cảnh báo nhẹ khi gần đầy)
         ctx.save();
         ctx.fillStyle = '#11172b';
         ctx.strokeStyle = isDanger
@@ -2706,7 +3366,6 @@
         ctx.stroke();
         ctx.restore();
 
-        // 2. Các ô lưới 8x8
         for (let r = 0; r < 8; r++) {
           for (let c = 0; c < 8; c++) {
             const cx = boardX + c * cellSize;
@@ -2729,7 +3388,6 @@
           }
         }
 
-        // 3. Bóng mờ đặt khối
         if (this.draggingIdx !== -1 && this.hoverCell) {
           const piece = this.tray[this.draggingIdx];
           for (let r = 0; r < piece.rows; r++) {
@@ -2743,7 +3401,6 @@
           }
         }
 
-        // 4. Khay 3 khối gạch bên dưới
         const slotW = width / 3;
         const miniCell = Math.min(cellSize * 0.56, (trayHeight - 14) / 4.2);
 
@@ -2767,7 +3424,6 @@
           }
         }
 
-        // 5. Khối gạch đang kéo
         if (this.draggingIdx !== -1 && this.tray[this.draggingIdx]) {
           const piece = this.tray[this.draggingIdx];
           const pw = piece.cols * cellSize;
@@ -2789,7 +3445,6 @@
           ctx.restore();
         }
 
-        // 6. Hạt nổ ô gạch
         for (let i = this.particles.length - 1; i >= 0; i--) {
           const p = this.particles[i];
           p.x += p.vx;
@@ -2808,7 +3463,6 @@
           ctx.restore();
         }
 
-        // 7. Số điểm bay tại vị trí đặt gạch
         for (let i = this.canvasPopups.length - 1; i >= 0; i--) {
           const pop = this.canvasPopups[i];
           pop.y -= 0.9;
@@ -2829,7 +3483,6 @@
           ctx.restore();
         }
 
-        // 8. Pháo hoa giấy dày đặc 2 bên lưới khi All Clear
         for (let i = this.confetti.length - 1; i >= 0; i--) {
           const cf = this.confetti[i];
           cf.x += cf.vx;
@@ -2904,7 +3557,7 @@
         this.baseDropInterval = 900;
         this.maxSpeedMultiplier = 1.50;
         this.particles = [];
-        this.dropTrails = []; // Vệt sáng khi Hard Drop
+        this.dropTrails = [];
 
         this.bindControls();
         this.reset();
@@ -3146,7 +3799,10 @@
           const colors = ['', '#38bdf8', '#34d399', '#f472b6', '#facc15'];
           const bannerText = this.comboCount > 0 ? `${labels[linesCleared]} (x${this.comboCount + 1})` : labels[linesCleared];
           spawnFloatingText('tetris-fx-layer', bannerText, colors[linesCleared]);
-          if (linesCleared === 4) triggerShake('tetris-stage');
+          if (linesCleared === 4) {
+            triggerShake('tetris-stage');
+            JdmFireworkSystem.celebrateBurst(3);
+          }
           this.updateUI();
         } else {
           this.comboCount = -1;
@@ -3207,12 +3863,13 @@
       updateUI() {
         const scoreEl = document.getElementById('tetris-score');
         const bestEl = document.getElementById('tetris-best');
+        const linesEl = document.getElementById('tetris-lines');
         const prevScore = parseInt((scoreEl.textContent || '0').replace(/\D/g, ''), 10) || 0;
         const prevBest = parseInt((bestEl.textContent || '0').replace(/\D/g, ''), 10) || 0;
 
         scoreEl.textContent = this.score.toLocaleString('vi-VN');
         document.getElementById('tetris-level').textContent = this.level;
-        document.getElementById('tetris-lines').textContent = this.lines;
+        if (linesEl) linesEl.textContent = this.lines;
 
         if (this.score > prevScore) {
           animateScorePop('tetris-score', (this.score - prevScore) >= 100);
@@ -3248,11 +3905,13 @@
         const rect = stage.getBoundingClientRect();
         if (rect.height === 0) return;
 
+        const rightCol = document.getElementById('tetris-right-col');
+        const rightColW = rightCol ? rightCol.getBoundingClientRect().width : 176;
         const dpr = window.devicePixelRatio || 1;
         const availH = rect.height - 8;
-        const availW = Math.max(160, rect.width - 175);
+        const availW = Math.max(150, rect.width - rightColW - 22);
         const cell = Math.floor(Math.min(availH / this.rows, availW / this.cols, 33));
-        this.cellSize = Math.max(16, cell);
+        this.cellSize = Math.max(15, cell);
 
         const w = this.cellSize * this.cols;
         const h = this.cellSize * this.rows;
@@ -3267,14 +3926,13 @@
       }
 
       drawMiniPreview(ctx, canvas, type) {
-        const w = canvas.width;
-        const h = canvas.height;
-        ctx.clearRect(0, 0, w, h);
-        if (!type) return;
-
+        if (!ctx || !canvas || !type) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
         const def = TETROMINOS[type];
+        if (!def) return;
+
         const m = def.shape;
-        let minR = 4, maxR = -1, minC = 4, maxC = -1;
+        let minR = m.length, maxR = -1, minC = m[0].length, maxC = -1;
         for (let r = 0; r < m.length; r++) {
           for (let c = 0; c < m[r].length; c++) {
             if (m[r][c]) {
@@ -3285,16 +3943,26 @@
             }
           }
         }
-        const pieceCols = maxC - minC + 1;
-        const pieceRows = maxR - minR + 1;
-        const cell = Math.floor(Math.min(w / 4.6, h / 4.6));
-        const offsetX = (w - pieceCols * cell) / 2;
-        const offsetY = (h - pieceRows * cell) / 2;
+        if (maxR < minR) return;
+
+        const pieceW = maxC - minC + 1;
+        const pieceH = maxR - minR + 1;
+        const cell = Math.min(15, Math.floor((canvas.width - 12) / Math.max(pieceW, pieceH)));
+        const offsetX = (canvas.width - pieceW * cell) / 2;
+        const offsetY = (canvas.height - pieceH * cell) / 2;
 
         for (let r = minR; r <= maxR; r++) {
           for (let c = minC; c <= maxC; c++) {
             if (m[r][c]) {
-              draw3DBlock(ctx, offsetX + (c - minC) * cell, offsetY + (r - minR) * cell, cell, def.color, 1, false);
+              draw3DBlock(
+                ctx,
+                offsetX + (c - minC) * cell,
+                offsetY + (r - minR) * cell,
+                cell,
+                def.color,
+                1,
+                false
+              );
             }
           }
         }
@@ -3306,8 +3974,8 @@
           const key = (e.key || '').toLowerCase();
           const code = e.code || '';
 
-          if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'Space', 'KeyA', 'KeyS', 'KeyD', 'KeyR', 'Escape'].includes(code) ||
-              ['a', 's', 'd', 'r', 'p', ' ', 'arrowleft', 'arrowright', 'arrowdown', 'arrowup', 'escape'].includes(key)) {
+          if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'Space', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyR', 'Escape'].includes(code) ||
+              ['w', 'a', 's', 'd', 'r', 'p', ' ', 'arrowleft', 'arrowright', 'arrowdown', 'arrowup', 'escape'].includes(key)) {
             e.preventDefault();
           }
 
@@ -3323,99 +3991,63 @@
             this.move(1);
           } else if (code === 'KeyS' || code === 'ArrowDown' || key === 's' || key === 'arrowdown') {
             this.softDrop();
-          } else if (code === 'KeyR' || code === 'ArrowUp' || key === 'r' || key === 'arrowup') {
+          } else if (code === 'KeyW' || code === 'KeyR' || code === 'ArrowUp' || key === 'w' || key === 'r' || key === 'arrowup') {
             this.rotate(1);
           } else if (code === 'Space' || key === ' ') {
             this.hardDrop();
           }
         });
 
+        // Điều khiển chạm & vuốt trực tiếp trên lưới Tetris
         let touchStartX = 0;
         let touchStartY = 0;
-        let lastStepX = 0;
-        let touchStartTime = 0;
-        let hasMovedHorizontally = false;
-        let hasHardDropped = false;
-        let isTouchingBoard = false;
+        let touchMoved = false;
 
-        const STEP_THRESHOLD_PX = 24;
-        const HARD_DROP_THRESHOLD_PX = 52;
-
-        this.canvas.addEventListener('touchstart', (e) => {
-          if (titleState !== 'playing' || currentMode !== 'tetris') return;
-          if (this.isPaused || this.isGameOver) return;
-          if (!e.touches || e.touches.length === 0) return;
-
-          e.preventDefault();
+        this.canvas.addEventListener('pointerdown', (e) => {
+          if (titleState !== 'playing' || currentMode !== 'tetris' || this.isGameOver || this.isPaused) return;
           sound.init();
-          const t = e.touches[0];
-          touchStartX = t.clientX;
-          touchStartY = t.clientY;
-          lastStepX = t.clientX;
-          touchStartTime = performance.now();
-          hasMovedHorizontally = false;
-          hasHardDropped = false;
-          isTouchingBoard = true;
-        }, { passive: false });
-
-        this.canvas.addEventListener('touchmove', (e) => {
-          if (!isTouchingBoard || this.isPaused || this.isGameOver) return;
-          if (!e.touches || e.touches.length === 0) return;
-          e.preventDefault();
-
-          const t = e.touches[0];
-          const dxFromStart = t.clientX - touchStartX;
-          const dyFromStart = t.clientY - touchStartY;
-          const dxStep = t.clientX - lastStepX;
-
-          if (!hasHardDropped && dyFromStart > HARD_DROP_THRESHOLD_PX && Math.abs(dyFromStart) > Math.abs(dxFromStart) * 1.25) {
-            hasHardDropped = true;
-            this.hardDrop();
-            return;
-          }
-
-          if (!hasHardDropped && Math.abs(dxStep) >= STEP_THRESHOLD_PX) {
-            const steps = Math.trunc(dxStep / STEP_THRESHOLD_PX);
-            const dir = steps > 0 ? 1 : -1;
-            const count = Math.abs(steps);
-            for (let i = 0; i < count; i++) {
-              this.move(dir);
-            }
-            lastStepX += steps * STEP_THRESHOLD_PX;
-            hasMovedHorizontally = true;
-          }
-        }, { passive: false });
-
-        this.canvas.addEventListener('touchend', (e) => {
-          if (!isTouchingBoard) return;
-          isTouchingBoard = false;
-
-          if (this.isPaused || this.isGameOver || hasHardDropped) return;
-
-          const changedTouch = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0] : null;
-          const totalDx = changedTouch ? Math.abs(changedTouch.clientX - touchStartX) : 0;
-          const totalDy = changedTouch ? Math.abs(changedTouch.clientY - touchStartY) : 0;
-          const elapsed = performance.now() - touchStartTime;
-
-          if (!hasMovedHorizontally && totalDx < 16 && totalDy < 16 && elapsed < 320) {
-            this.rotate(1);
-          }
-        }, { passive: false });
-
-        this.canvas.addEventListener('touchcancel', () => {
-          isTouchingBoard = false;
+          touchStartX = e.clientX;
+          touchStartY = e.clientY;
+          touchMoved = false;
         });
 
-        this.canvas.addEventListener('click', () => {
-          if (titleState !== 'playing' || currentMode !== 'tetris') return;
-          if (this.isPaused || this.isGameOver) return;
-          this.rotate(1);
+        this.canvas.addEventListener('pointermove', (e) => {
+          if (!touchStartX && !touchStartY) return;
+          if (titleState !== 'playing' || currentMode !== 'tetris' || this.isGameOver || this.isPaused) return;
+          const dx = e.clientX - touchStartX;
+          const dy = e.clientY - touchStartY;
+          const stepThreshold = Math.max(20, this.cellSize * 0.95);
+
+          if (Math.abs(dx) >= stepThreshold && Math.abs(dx) > Math.abs(dy)) {
+            this.move(dx > 0 ? 1 : -1);
+            touchStartX = e.clientX;
+            touchMoved = true;
+          } else if (dy >= stepThreshold * 1.15 && Math.abs(dy) > Math.abs(dx)) {
+            this.softDrop();
+            touchStartY = e.clientY;
+            touchMoved = true;
+          }
+        });
+
+        this.canvas.addEventListener('pointerup', (e) => {
+          if (titleState === 'playing' && currentMode === 'tetris' && !this.isGameOver && !this.isPaused) {
+            const dy = e.clientY - touchStartY;
+            if (!touchMoved && Math.abs(dy) < 12) {
+              this.rotate(1);
+            } else if (dy > 65 && !touchMoved) {
+              this.hardDrop();
+            }
+          }
+          touchStartX = 0;
+          touchStartY = 0;
+          touchMoved = false;
         });
       }
 
       update(deltaTime) {
-        if (this.isPaused || this.isGameOver) return;
+        if (this.isPaused || this.isGameOver || !this.current) return;
 
+        // Tăng tốc độ +4% mỗi 5 giây (tối đa 1.50x)
         this.elapsedPlayTime += deltaTime;
         const newCycles = Math.floor(this.elapsedPlayTime / 5000);
         if (newCycles > this.speedCycles) {
@@ -3423,26 +4055,24 @@
           this.updateUI();
         }
 
-        const isGrounded = this.collides(this.current.matrix, this.current.x, this.current.y + 1);
-        if (isGrounded) {
-          this.lockTimer += deltaTime;
-          if (this.lockTimer >= 450) {
-            this.lockPiece();
-            this.lockTimer = 0;
-            this.dropCounter = 0;
-          }
-          return;
-        } else {
-          this.lockTimer = 0;
-        }
-
         const dropInterval = this.getCurrentDropInterval();
         this.dropCounter += deltaTime;
+
         if (this.dropCounter >= dropInterval) {
+          this.dropCounter = 0;
           if (!this.collides(this.current.matrix, this.current.x, this.current.y + 1)) {
             this.current.y++;
           }
-          this.dropCounter = 0;
+        }
+
+        // Lock Delay 500ms khi chạm đáy
+        if (this.collides(this.current.matrix, this.current.x, this.current.y + 1)) {
+          this.lockTimer += deltaTime;
+          if (this.lockTimer >= 500) {
+            this.lockPiece();
+          }
+        } else {
+          this.lockTimer = 0;
         }
       }
 
@@ -3450,43 +4080,30 @@
         const ctx = this.ctx;
         const w = this.cols * this.cellSize;
         const h = this.rows * this.cellSize;
-        const cs = this.cellSize;
 
+        ctx.clearRect(0, 0, w, h);
+
+        // 1. Nền bàn cờ Tetris
         ctx.fillStyle = '#0d1326';
         ctx.fillRect(0, 0, w, h);
 
-        // Vùng cảnh báo đỏ mờ ở đỉnh nếu gạch xếp cao lên trên hàng 4
-        let isNearTop = false;
-        for (let r = 0; r <= 4; r++) {
-          if (this.board[r].some(cell => cell !== null)) {
-            isNearTop = true;
-            break;
-          }
-        }
-        if (isNearTop) {
-          const dangerGrad = ctx.createLinearGradient(0, 0, 0, cs * 4);
-          dangerGrad.addColorStop(0, `rgba(244, 63, 94, ${0.14 + Math.sin(performance.now() / 160) * 0.08})`);
-          dangerGrad.addColorStop(1, 'rgba(244, 63, 94, 0)');
-          ctx.fillStyle = dangerGrad;
-          ctx.fillRect(0, 0, w, cs * 4);
-        }
-
-        ctx.strokeStyle = 'rgba(99, 102, 241, 0.1)';
+        // 2. Đường kẻ lưới mờ
+        ctx.strokeStyle = 'rgba(99, 102, 241, 0.14)';
         ctx.lineWidth = 1;
-        for (let r = 1; r < this.rows; r++) {
-          ctx.beginPath();
-          ctx.moveTo(0, r * cs);
-          ctx.lineTo(w, r * cs);
-          ctx.stroke();
-        }
         for (let c = 1; c < this.cols; c++) {
           ctx.beginPath();
-          ctx.moveTo(c * cs, 0);
-          ctx.lineTo(c * cs, h);
+          ctx.moveTo(c * this.cellSize, 0);
+          ctx.lineTo(c * this.cellSize, h);
+          ctx.stroke();
+        }
+        for (let r = 1; r < this.rows; r++) {
+          ctx.beginPath();
+          ctx.moveTo(0, r * this.cellSize);
+          ctx.lineTo(w, r * this.cellSize);
           ctx.stroke();
         }
 
-        // Vệt sáng Hard Drop
+        // 3. Vệt sáng Hard Drop
         for (let i = this.dropTrails.length - 1; i >= 0; i--) {
           const tr = this.dropTrails[i];
           tr.alpha -= 0.025;
@@ -3494,47 +4111,63 @@
             this.dropTrails.splice(i, 1);
             continue;
           }
-          const grad = ctx.createLinearGradient(0, tr.topRow * cs, 0, tr.bottomRow * cs);
-          grad.addColorStop(0, 'rgba(255,255,255,0)');
+          const grad = ctx.createLinearGradient(
+            0,
+            tr.topRow * this.cellSize,
+            0,
+            tr.bottomRow * this.cellSize
+          );
+          grad.addColorStop(0, 'rgba(255, 255, 255, 0)');
           grad.addColorStop(1, tr.color);
           ctx.save();
           ctx.globalAlpha = tr.alpha;
           ctx.fillStyle = grad;
-          ctx.fillRect(tr.col * cs + 2, tr.topRow * cs, cs - 4, (tr.bottomRow - tr.topRow) * cs);
+          ctx.fillRect(
+            tr.col * this.cellSize + 2,
+            tr.topRow * this.cellSize,
+            this.cellSize - 4,
+            (tr.bottomRow - tr.topRow) * this.cellSize
+          );
           ctx.restore();
         }
 
+        // 4. Các khối đã khóa trên bàn cờ
         for (let r = 0; r < this.rows; r++) {
           for (let c = 0; c < this.cols; c++) {
             if (this.board[r][c] !== null) {
-              draw3DBlock(ctx, c * cs, r * cs, cs, this.board[r][c], 1, false);
+              draw3DBlock(ctx, c * this.cellSize, r * this.cellSize, this.cellSize, this.board[r][c], 1, false);
             }
           }
         }
 
+        // 5. Bóng mờ & Khối đang rơi
         if (this.current && !this.isGameOver) {
           const ghostY = this.getGhostY();
           const { matrix, x, y, color } = this.current;
 
           for (let r = 0; r < matrix.length; r++) {
             for (let c = 0; c < matrix[r].length; c++) {
-              if (matrix[r][c]) {
-                if (ghostY + r >= 0) {
-                  draw3DBlock(ctx, (x + c) * cs, (ghostY + r) * cs, cs, color, 0.52, true);
-                }
-                if (y + r >= 0) {
-                  draw3DBlock(ctx, (x + c) * cs, (y + r) * cs, cs, color, 1, false);
-                }
+              if (matrix[r][c] && ghostY + r >= 0) {
+                draw3DBlock(ctx, (x + c) * this.cellSize, (ghostY + r) * this.cellSize, this.cellSize, color, 0.75, true);
+              }
+            }
+          }
+
+          for (let r = 0; r < matrix.length; r++) {
+            for (let c = 0; c < matrix[r].length; c++) {
+              if (matrix[r][c] && y + r >= 0) {
+                draw3DBlock(ctx, (x + c) * this.cellSize, (y + r) * this.cellSize, this.cellSize, color, 1, false);
               }
             }
           }
         }
 
+        // 6. Hạt nổ khi ăn hàng
         for (let i = this.particles.length - 1; i >= 0; i--) {
           const p = this.particles[i];
           p.x += p.vx;
           p.y += p.vy;
-          p.vy += 0.2;
+          p.vy += 0.18;
           p.alpha -= p.decay;
           if (p.alpha <= 0) {
             this.particles.splice(i, 1);
@@ -3552,40 +4185,36 @@
 
     /**
      * =========================================================================
-     * 7. ĐIỀU PHỐI ỨNG DỤNG, CHUYỂN CHẾ ĐỘ & CÁC TƯƠNG TÁC PHỤ TRỢ
+     * 7. ĐIỀU PHỐI CHẾ ĐỘ CHƠI & MODAL GAME OVER
      * =========================================================================
      */
     let currentMode = 'blast';
     let blastGame = null;
     let tetrisGame = null;
-    let lastFrameTime = 0;
+    let lastFrameTime = performance.now();
 
-    function switchMode(mode, force = false) {
-      if (!force && currentMode === mode) return;
+    function switchMode(mode, skipSound = false) {
       currentMode = mode;
-      if (!force) sound.move();
-
-      const tabBlast = document.getElementById('tab-blast');
-      const tabTetris = document.getElementById('tab-tetris');
       const viewBlast = document.getElementById('view-blast');
       const viewTetris = document.getElementById('view-tetris');
-      const headerPauseBtn = document.getElementById('header-tetris-pause');
+      const tabBlast = document.getElementById('tab-blast');
+      const tabTetris = document.getElementById('tab-tetris');
+      const pauseHeaderBtn = document.getElementById('header-tetris-pause');
 
-      const activeClasses = ['bg-gradient-to-r', 'from-indigo-500', 'to-purple-600', 'text-white', 'shadow-md', 'shadow-indigo-500/40'];
-      const inactiveClasses = ['text-slate-300', 'hover:text-white'];
+      if (!skipSound) sound.move();
 
       if (mode === 'blast') {
-        tabBlast.classList.add(...activeClasses);
-        tabBlast.classList.remove(...inactiveClasses);
-        tabTetris.classList.remove(...activeClasses);
-        tabTetris.classList.add(...inactiveClasses);
-
         viewBlast.classList.remove('hidden');
         viewTetris.classList.add('hidden');
-        headerPauseBtn.classList.add('hidden');
-        headerPauseBtn.classList.remove('flex');
+        if (pauseHeaderBtn) {
+          pauseHeaderBtn.classList.add('hidden');
+          pauseHeaderBtn.classList.remove('flex');
+        }
 
-        if (tetrisGame && !tetrisGame.isGameOver && !tetrisGame.isPaused) {
+        tabBlast.className = 'btn-3d px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-xl font-arcade font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-md shadow-indigo-500/40';
+        tabTetris.className = 'btn-3d px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-xl font-arcade font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 text-slate-300 hover:text-white';
+
+        if (tetrisGame && !tetrisGame.isGameOver) {
           tetrisGame.setPaused(true);
         }
         if (blastGame) {
@@ -3595,37 +4224,32 @@
           });
         }
       } else {
-        tabTetris.classList.add(...activeClasses);
-        tabTetris.classList.remove(...inactiveClasses);
-        tabBlast.classList.remove(...activeClasses);
-        tabBlast.classList.add(...inactiveClasses);
-
-        viewTetris.classList.remove('hidden');
         viewBlast.classList.add('hidden');
-        headerPauseBtn.classList.remove('hidden');
-        headerPauseBtn.classList.add('flex');
+        viewTetris.classList.remove('hidden');
+        if (pauseHeaderBtn) {
+          pauseHeaderBtn.classList.remove('hidden');
+          pauseHeaderBtn.classList.add('flex');
+        }
+
+        tabTetris.className = 'btn-3d px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-xl font-arcade font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-md shadow-sky-500/40';
+        tabBlast.className = 'btn-3d px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-xl font-arcade font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 text-slate-300 hover:text-white';
 
         if (tetrisGame) {
+          if (!tetrisGame.isGameOver) {
+            tetrisGame.setPaused(false);
+          }
           requestAnimationFrame(() => {
             tetrisGame.resize();
             tetrisGame.render();
           });
-          const guideBody = document.getElementById('tetris-guide-body');
-          const chevron = document.getElementById('tetris-guide-chevron');
-          if (guideBody) guideBody.classList.remove('collapsed');
-          if (chevron) chevron.style.transform = 'rotate(0deg)';
         }
       }
     }
 
     function toggleTetrisPause() {
-      if (tetrisGame) tetrisGame.togglePause();
-    }
-
-    function resumeTetrisIfPaused() {
-      if (tetrisGame && tetrisGame.isPaused && !tetrisGame.isGameOver) {
-        tetrisGame.setPaused(false);
-        sound.pickup();
+      if (tetrisGame) {
+        tetrisGame.togglePause();
+        sound.move();
       }
     }
 
@@ -3637,6 +4261,7 @@
       if (chevron) {
         chevron.style.transform = isCollapsed ? 'rotate(180deg)' : 'rotate(0deg)';
       }
+      sound.move();
     }
 
     function restartCurrentGame() {
@@ -3648,28 +4273,29 @@
       }
     }
 
-    function showGameOverModal(gameTitle, score, best, isNewBest) {
+    function showGameOverModal(gameName, score, best, isNewBest) {
+      const modal = document.getElementById('gameover-modal');
       const player = PlayerProfileManager.getActivePlayer();
-      const playerName = player ? player.name : 'Người chơi 1';
+      const playerName = player ? player.name : 'bạn';
 
       document.getElementById('go-title').textContent = 'Game Over';
       document.getElementById('go-subtitle').textContent =
-        gameTitle === 'Block Blast'
-          ? `Không còn khối gạch nào đặt vừa vào lưới 8×8`
-          : `Các khối gạch đã chạm đỉnh bàn cờ Tetris`;
+        gameName === 'Block Blast'
+          ? 'Không còn nước đi hợp lệ trên bàn cờ'
+          : 'Khối gạch đã chạm tới đỉnh bàn cờ';
       document.getElementById('go-score').textContent = score.toLocaleString('vi-VN');
+      document.getElementById('go-best-label').textContent = `Kỷ lục (${playerName})`;
       document.getElementById('go-best').textContent = best.toLocaleString('vi-VN');
-
-      const bestLabelEl = document.getElementById('go-best-label');
-      const goPlayerNameEl = document.getElementById('go-player-name');
-      if (bestLabelEl) bestLabelEl.textContent = `Kỷ lục (${playerName})`;
-      if (goPlayerNameEl) goPlayerNameEl.textContent = playerName;
+      document.getElementById('go-player-name').textContent = playerName;
 
       const badge = document.getElementById('go-new-record-badge');
-      if (isNewBest) badge.classList.remove('hidden');
-      else badge.classList.add('hidden');
+      if (isNewBest && score > 0) {
+        badge.classList.remove('hidden');
+        JdmFireworkSystem.celebrateBurst(4);
+      } else {
+        badge.classList.add('hidden');
+      }
 
-      const modal = document.getElementById('gameover-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
@@ -3688,17 +4314,665 @@
       openModeSelectFromGame();
     }
 
+    /**
+     * =========================================================================
+     * 8. ARCADE WASD JOYSTICK (PIXEL ART 64x64 + PHÍM CƠ VÁT CẠNH + MICROSWITCH)
+     * =========================================================================
+     */
+    const ArcadeJoystickController = (() => {
+      const canvas = document.getElementById('tetris-joystick-canvas');
+      const ctx = canvas ? canvas.getContext('2d') : null;
+
+      let audioCtx = null;
+      let noiseBuffer = null;
+
+      function initAudio() {
+        if (!sound.isEnabled()) return null;
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return null;
+          audioCtx = new AudioContextClass();
+
+          const sampleRate = audioCtx.sampleRate;
+          const length = Math.floor(sampleRate * 0.05);
+          noiseBuffer = audioCtx.createBuffer(1, length, sampleRate);
+          const data = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < length; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playDirectionalSound(dir) {
+        if (!sound.isEnabled()) return;
+        const ac = initAudio();
+        if (!ac || !noiseBuffer) return;
+
+        const now = ac.currentTime;
+
+        const noiseSrc = ac.createBufferSource();
+        noiseSrc.buffer = noiseBuffer;
+
+        const bandpass = ac.createBiquadFilter();
+        bandpass.type = 'bandpass';
+        bandpass.frequency.setValueAtTime(dir === 's' ? 1950 : 2400, now);
+        bandpass.Q.setValueAtTime(2.6, now);
+
+        const noiseGain = ac.createGain();
+        noiseGain.gain.setValueAtTime(0.001, now);
+        noiseGain.gain.linearRampToValueAtTime(0.24, now + 0.002);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.015);
+
+        noiseSrc.connect(bandpass);
+        bandpass.connect(noiseGain);
+        noiseGain.connect(ac.destination);
+        noiseSrc.start(now);
+        noiseSrc.stop(now + 0.018);
+
+        const clickOsc = ac.createOscillator();
+        const clickGain = ac.createGain();
+        clickOsc.type = 'triangle';
+        clickOsc.frequency.setValueAtTime(dir === 's' ? 160 : 185, now);
+        clickOsc.frequency.exponentialRampToValueAtTime(55, now + 0.025);
+
+        clickGain.gain.setValueAtTime(0.2, now);
+        clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.026);
+
+        clickOsc.connect(clickGain);
+        clickGain.connect(ac.destination);
+        clickOsc.start(now);
+        clickOsc.stop(now + 0.028);
+
+        const toneOsc = ac.createOscillator();
+        const toneGain = ac.createGain();
+        let startFreq = 440;
+        let endFreq = 495;
+        let duration = 0.038;
+
+        if (dir === 'w') {
+          toneOsc.type = 'square';
+          startFreq = 520;
+          endFreq = 690;
+          duration = 0.04;
+        } else if (dir === 's') {
+          toneOsc.type = 'triangle';
+          startFreq = 330;
+          endFreq = 210;
+          duration = 0.045;
+        } else if (dir === 'a') {
+          toneOsc.type = 'square';
+          startFreq = 440;
+          endFreq = 495;
+          duration = 0.038;
+        } else if (dir === 'd') {
+          toneOsc.type = 'square';
+          startFreq = 495;
+          endFreq = 560;
+          duration = 0.038;
+        }
+
+        toneOsc.frequency.setValueAtTime(startFreq, now + 0.003);
+        toneOsc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.003 + duration);
+
+        const peakVol = dir === 's' ? 0.13 : 0.065;
+        toneGain.gain.setValueAtTime(0.001, now);
+        toneGain.gain.linearRampToValueAtTime(peakVol, now + 0.006);
+        toneGain.gain.exponentialRampToValueAtTime(0.001, now + 0.003 + duration);
+
+        toneOsc.connect(toneGain);
+        toneGain.connect(ac.destination);
+        toneOsc.start(now + 0.003);
+        toneOsc.stop(now + 0.005 + duration);
+      }
+
+      function playReturnSound() {
+        if (!sound.isEnabled()) return;
+        const ac = initAudio();
+        if (!ac || !noiseBuffer) return;
+
+        const now = ac.currentTime;
+        const noiseSrc = ac.createBufferSource();
+        noiseSrc.buffer = noiseBuffer;
+
+        const highpass = ac.createBiquadFilter();
+        highpass.type = 'highpass';
+        highpass.frequency.setValueAtTime(3200, now);
+
+        const noiseGain = ac.createGain();
+        noiseGain.gain.setValueAtTime(0.001, now);
+        noiseGain.gain.linearRampToValueAtTime(0.11, now + 0.0015);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.011);
+
+        noiseSrc.connect(highpass);
+        highpass.connect(noiseGain);
+        noiseGain.connect(ac.destination);
+        noiseSrc.start(now);
+        noiseSrc.stop(now + 0.013);
+
+        const thumpOsc = ac.createOscillator();
+        const thumpGain = ac.createGain();
+        thumpOsc.type = 'triangle';
+        thumpOsc.frequency.setValueAtTime(250, now);
+        thumpOsc.frequency.exponentialRampToValueAtTime(95, now + 0.018);
+
+        thumpGain.gain.setValueAtTime(0.08, now);
+        thumpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.019);
+
+        thumpOsc.connect(thumpGain);
+        thumpGain.connect(ac.destination);
+        thumpOsc.start(now);
+        thumpOsc.stop(now + 0.02);
+      }
+
+      const C = {
+        outline: '#08080c',
+        cream: '#f3ead8',
+        creamBevel: '#d8cbb4',
+        navyMain: '#18226b',
+        navyShadow: '#0f1547',
+        royalHighlight: '#26359c',
+        led: '#00f0ff',
+        ledGlow: '#8cfaff',
+        foot: '#2d3039',
+        boot1: '#252832',
+        boot2: '#383c4a',
+        boot3: '#4c5163',
+        shaftWhite: '#ffffff',
+        shaftMid: '#bcc4d6',
+        shaftShadow: '#7b849b',
+        ballRed: '#e8111e',
+        ballDark: '#9e0610',
+        ballDeep: '#70030a',
+        specular: '#ffffff',
+        keyCornerHi: '#f4f6fc',
+        keyTopBevel: '#c8cee0',
+        keyInnerTop: '#b7bed2',
+        keyRightBevel: '#b1b7cb',
+        keyFace: '#9da3b7',
+        keyFacePressed: '#8990a6',
+        keyLeftOuter: '#797f93',
+        keyLeftInner: '#888e9f',
+        keyBottomInner: '#787e90',
+        keyBottomOuter: '#4c505e',
+        keyTopLeftCorner: '#575b69',
+        keyGlyph: '#494d5b'
+      };
+
+      function px(targetCtx, x, y, color) {
+        targetCtx.fillStyle = color;
+        targetCtx.fillRect(Math.round(x), Math.round(y), 1, 1);
+      }
+
+      function rect(targetCtx, x, y, w, h, color) {
+        targetCtx.fillStyle = color;
+        targetCtx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+      }
+
+      const KEY_GLYPHS = {
+        W: ['1...1', '1...1', '1.1.1', '11.11', '1...1'],
+        A: ['.111.', '1...1', '11111', '1...1', '1...1'],
+        S: ['.1111', '1....', '.111.', '....1', '1111.'],
+        D: ['1111.', '1...1', '1...1', '1...1', '1111.']
+      };
+
+      function drawPixelKeycap(letter, isPressed) {
+        const kc = document.getElementById(`joy-key-${letter.toLowerCase()}`);
+        if (!kc) return;
+        const kctx = kc.getContext('2d');
+        kctx.clearRect(0, 0, 15, 15);
+
+        if (!isPressed) {
+          px(kctx, 0, 0, C.keyTopLeftCorner);
+          rect(kctx, 1, 0, 13, 1, C.keyTopBevel);
+          px(kctx, 14, 0, C.keyCornerHi);
+
+          rect(kctx, 0, 1, 1, 13, C.keyLeftOuter);
+          rect(kctx, 14, 1, 1, 13, C.keyRightBevel);
+
+          px(kctx, 0, 14, C.keyBottomOuter);
+          rect(kctx, 1, 14, 13, 1, C.keyBottomOuter);
+          px(kctx, 14, 14, C.keyTopBevel);
+
+          px(kctx, 1, 1, C.keyLeftInner);
+          rect(kctx, 2, 1, 11, 1, C.keyInnerTop);
+          px(kctx, 13, 1, C.keyCornerHi);
+
+          rect(kctx, 1, 2, 1, 11, C.keyLeftInner);
+          rect(kctx, 13, 2, 1, 11, C.keyRightBevel);
+
+          px(kctx, 1, 13, C.keyBottomOuter);
+          rect(kctx, 2, 13, 11, 1, C.keyBottomInner);
+          px(kctx, 13, 13, C.keyTopBevel);
+
+          rect(kctx, 2, 2, 11, 11, C.keyFace);
+        } else {
+          px(kctx, 0, 2, C.keyTopLeftCorner);
+          rect(kctx, 1, 2, 13, 1, C.keyLeftInner);
+          px(kctx, 14, 2, C.keyTopBevel);
+
+          rect(kctx, 0, 3, 1, 11, C.keyBottomOuter);
+          rect(kctx, 14, 3, 1, 11, C.keyLeftInner);
+
+          rect(kctx, 0, 14, 15, 1, C.keyBottomOuter);
+
+          rect(kctx, 1, 3, 13, 11, C.keyFacePressed);
+          rect(kctx, 1, 3, 13, 1, C.keyBottomInner);
+        }
+
+        const yOffset = isPressed ? 7 : 5;
+        const glyph = KEY_GLYPHS[letter];
+        if (glyph) {
+          for (let r = 0; r < glyph.length; r++) {
+            for (let c = 0; c < glyph[r].length; c++) {
+              if (glyph[r][c] === '1') {
+                px(kctx, 5 + c, yOffset + r, C.keyGlyph);
+              }
+            }
+          }
+        }
+      }
+
+      function drawBase(isMoving) {
+        rect(ctx, 13, 55, 6, 3, C.outline);
+        rect(ctx, 14, 55, 4, 2, C.foot);
+
+        rect(ctx, 45, 55, 6, 3, C.outline);
+        rect(ctx, 46, 55, 4, 2, C.foot);
+
+        rect(ctx, 9, 46, 46, 9, C.outline);
+        rect(ctx, 10, 54, 44, 2, C.outline);
+
+        rect(ctx, 10, 46, 2, 8, C.royalHighlight);
+        rect(ctx, 52, 46, 2, 8, C.royalHighlight);
+
+        rect(ctx, 12, 47, 40, 7, C.navyMain);
+        rect(ctx, 12, 53, 40, 1, C.navyShadow);
+
+        const ledColor = isMoving ? C.ledGlow : C.led;
+        rect(ctx, 11, 50, 10, 2, ledColor);
+        rect(ctx, 21, 51, 9, 2, ledColor);
+        rect(ctx, 30, 50, 4, 2, ledColor);
+        rect(ctx, 34, 51, 9, 2, ledColor);
+        rect(ctx, 43, 50, 10, 2, ledColor);
+
+        rect(ctx, 13, 38, 38, 1, C.outline);
+        rect(ctx, 12, 39, 40, 1, C.outline);
+        rect(ctx, 11, 40, 42, 1, C.outline);
+        rect(ctx, 10, 41, 44, 5, C.outline);
+
+        rect(ctx, 13, 39, 38, 1, C.cream);
+        rect(ctx, 12, 40, 40, 1, C.cream);
+        rect(ctx, 11, 41, 42, 5, C.cream);
+
+        rect(ctx, 12, 46, 40, 1, C.creamBevel);
+        rect(ctx, 12, 47, 40, 1, C.outline);
+      }
+
+      function drawRubberBoot(coverFactor) {
+        if (coverFactor > 0.78) return;
+
+        rect(ctx, 23, 40, 18, 3, C.outline);
+        rect(ctx, 24, 43, 16, 1, C.outline);
+        rect(ctx, 24, 41, 16, 2, C.boot1);
+
+        rect(ctx, 25, 38, 14, 3, C.outline);
+        rect(ctx, 26, 39, 12, 2, C.boot2);
+
+        rect(ctx, 27, 36, 10, 3, C.outline);
+        rect(ctx, 28, 37, 8, 2, C.boot3);
+      }
+
+      function drawMetalShaft(ballX, ballY, coverFactor) {
+        if (coverFactor > 0.65) return;
+
+        const startX = 32;
+        const startY = 37;
+        const dx = ballX - startX;
+        const dy = ballY - startY;
+        const steps = Math.max(Math.abs(dx), Math.abs(dy), 1) * 2;
+
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const sx = Math.round(startX + dx * t);
+          const sy = Math.round(startY + dy * t);
+          rect(ctx, sx - 2, sy - 1, 5, 3, C.outline);
+        }
+
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const sx = Math.round(startX + dx * t);
+          const sy = Math.round(startY + dy * t);
+          px(ctx, sx - 1, sy, C.shaftWhite);
+          px(ctx, sx, sy, C.shaftMid);
+          px(ctx, sx + 1, sy, C.shaftShadow);
+        }
+      }
+
+      function drawRedBall(cx, cy) {
+        const bx = Math.round(cx);
+        const by = Math.round(cy);
+
+        const rows = [
+          { dy: -8, w: 7,  fill: C.ballRed },
+          { dy: -7, w: 11, fill: C.ballRed },
+          { dy: -6, w: 13, fill: C.ballRed },
+          { dy: -5, w: 15, fill: C.ballRed },
+          { dy: -4, w: 15, fill: C.ballRed },
+          { dy: -3, w: 17, fill: C.ballRed },
+          { dy: -2, w: 17, fill: C.ballRed },
+          { dy: -1, w: 17, fill: C.ballRed },
+          { dy:  0, w: 17, fill: C.ballRed },
+          { dy:  1, w: 17, fill: C.ballRed },
+          { dy:  2, w: 17, fill: C.ballRed },
+          { dy:  3, w: 15, fill: C.ballRed },
+          { dy:  4, w: 15, fill: C.ballDark },
+          { dy:  5, w: 13, fill: C.ballDark },
+          { dy:  6, w: 11, fill: C.ballDeep },
+          { dy:  7, w: 7,  fill: C.ballDeep }
+        ];
+
+        rect(ctx, bx - 3, by - 9, 7, 1, C.outline);
+        rect(ctx, bx - 3, by + 8, 7, 1, C.outline);
+
+        rows.forEach((row) => {
+          const half = Math.floor(row.w / 2);
+          const y = by + row.dy;
+          rect(ctx, bx - half - 1, y, row.w + 2, 1, C.outline);
+          rect(ctx, bx - half, y, row.w, 1, row.fill);
+        });
+
+        rect(ctx, bx + 5, by + 1, 2, 2, C.ballDark);
+        rect(ctx, bx + 4, by + 3, 3, 1, C.ballDark);
+        rect(ctx, bx - 5, by + 5, 11, 1, C.ballDeep);
+
+        rect(ctx, bx - 3, by - 6, 2, 2, C.specular);
+        rect(ctx, bx - 5, by - 4, 2, 2, C.specular);
+        px(ctx, bx - 6, by - 3, C.specular);
+      }
+
+      const keys = { w: false, a: false, s: false, d: false };
+      const pressOrder = [];
+      let activePose = 'idle';
+      let repeatTimeout = null;
+      let repeatInterval = null;
+
+      let curBallX = 32;
+      let curBallY = 18;
+      let curCover = 0;
+
+      let targetBallX = 32;
+      let targetBallY = 18;
+      let targetCover = 0;
+
+      function clearRepeatTimers() {
+        if (repeatTimeout) {
+          clearTimeout(repeatTimeout);
+          repeatTimeout = null;
+        }
+        if (repeatInterval) {
+          clearInterval(repeatInterval);
+          repeatInterval = null;
+        }
+      }
+
+      function triggerTetrisAction(dir) {
+        if (titleState !== 'playing' || currentMode !== 'tetris') return;
+        if (!tetrisGame || tetrisGame.isPaused || tetrisGame.isGameOver) return;
+
+        if (dir === 'w') tetrisGame.rotate(1);
+        else if (dir === 'a') tetrisGame.move(-1);
+        else if (dir === 'd') tetrisGame.move(1);
+        else if (dir === 's') tetrisGame.softDrop();
+      }
+
+      function getCurrentPose() {
+        for (let i = pressOrder.length - 1; i >= 0; i--) {
+          const k = pressOrder[i];
+          if (keys[k]) return k;
+        }
+        return 'idle';
+      }
+
+      function syncVisualAndAudioState() {
+        drawPixelKeycap('W', keys.w);
+        drawPixelKeycap('A', keys.a);
+        drawPixelKeycap('S', keys.s);
+        drawPixelKeycap('D', keys.d);
+
+        const nextPose = getCurrentPose();
+
+        if (nextPose !== activePose) {
+          if (nextPose === 'idle') {
+            playReturnSound();
+          } else {
+            playDirectionalSound(nextPose);
+          }
+          activePose = nextPose;
+        }
+
+        if (nextPose === 'idle') {
+          targetBallX = 32;
+          targetBallY = 18;
+          targetCover = 0;
+        } else if (nextPose === 'w') {
+          targetBallX = 32;
+          targetBallY = 15;
+          targetCover = 0;
+        } else if (nextPose === 's') {
+          targetBallX = 32;
+          targetBallY = 36;
+          targetCover = 1;
+        } else if (nextPose === 'a') {
+          targetBallX = 18;
+          targetBallY = 23;
+          targetCover = 0;
+        } else if (nextPose === 'd') {
+          targetBallX = 46;
+          targetBallY = 23;
+          targetCover = 0;
+        }
+      }
+
+      function setKeyState(dir, pressed, dispatchAction = false) {
+        if (keys[dir] === pressed) return;
+        keys[dir] = pressed;
+
+        const idx = pressOrder.indexOf(dir);
+        if (idx !== -1) pressOrder.splice(idx, 1);
+        if (pressed) pressOrder.push(dir);
+
+        syncVisualAndAudioState();
+
+        if (dispatchAction) {
+          clearRepeatTimers();
+          if (pressed) {
+            triggerTetrisAction(dir);
+            if (dir === 'a' || dir === 'd' || dir === 's') {
+              const delay = dir === 's' ? 140 : 185;
+              const rate = dir === 's' ? 50 : 65;
+              repeatTimeout = setTimeout(() => {
+                repeatInterval = setInterval(() => {
+                  if (keys[dir]) triggerTetrisAction(dir);
+                }, rate);
+              }, delay);
+            }
+          }
+        }
+      }
+
+      function mapKeyCodeToDir(code) {
+        if (code === 'KeyW' || code === 'KeyR' || code === 'ArrowUp') return 'w';
+        if (code === 'KeyA' || code === 'ArrowLeft') return 'a';
+        if (code === 'KeyS' || code === 'ArrowDown') return 's';
+        if (code === 'KeyD' || code === 'ArrowRight') return 'd';
+        return null;
+      }
+
+      function resetAll() {
+        clearRepeatTimers();
+        keys.w = keys.a = keys.s = keys.d = false;
+        pressOrder.length = 0;
+        syncVisualAndAudioState();
+      }
+
+      function bindEvents() {
+        window.addEventListener('keydown', (e) => {
+          if (titleState !== 'playing' || currentMode !== 'tetris') return;
+          if (e.repeat) return;
+          const dir = mapKeyCodeToDir(e.code);
+          if (dir) {
+            initAudio();
+            setKeyState(dir, true, false);
+          }
+        });
+
+        window.addEventListener('keyup', (e) => {
+          const dir = mapKeyCodeToDir(e.code);
+          if (dir) {
+            setKeyState(dir, false, false);
+          }
+        });
+
+        window.addEventListener('blur', resetAll);
+
+        ['w', 'a', 's', 'd'].forEach((dir) => {
+          const btn = document.getElementById(`joy-btn-${dir}`);
+          if (!btn) return;
+
+          btn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            initAudio();
+            setKeyState(dir, true, true);
+          });
+
+          const release = () => setKeyState(dir, false, true);
+          btn.addEventListener('pointerup', release);
+          btn.addEventListener('pointerleave', release);
+          btn.addEventListener('pointercancel', release);
+        });
+
+        if (canvas) {
+          let stickActive = false;
+          let stickDir = null;
+
+          const updateStickFromPointer = (clientX, clientY) => {
+            const rect = canvas.getBoundingClientRect();
+            const dx = clientX - (rect.left + rect.width / 2);
+            const dy = clientY - (rect.top + rect.height / 2);
+            const dist = Math.hypot(dx, dy);
+
+            let nextDir = null;
+            if (dist > 10) {
+              if (Math.abs(dx) > Math.abs(dy)) {
+                nextDir = dx < 0 ? 'a' : 'd';
+              } else {
+                nextDir = dy < 0 ? 'w' : 's';
+              }
+            }
+
+            if (nextDir !== stickDir) {
+              if (stickDir) setKeyState(stickDir, false, true);
+              stickDir = nextDir;
+              if (stickDir) setKeyState(stickDir, true, true);
+            }
+          };
+
+          canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            stickActive = true;
+            if (canvas.setPointerCapture) {
+              try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+            }
+            initAudio();
+            updateStickFromPointer(e.clientX, e.clientY);
+          });
+
+          canvas.addEventListener('pointermove', (e) => {
+            if (!stickActive) return;
+            e.preventDefault();
+            updateStickFromPointer(e.clientX, e.clientY);
+          });
+
+          const endStick = () => {
+            if (!stickActive) return;
+            stickActive = false;
+            if (stickDir) {
+              setKeyState(stickDir, false, true);
+              stickDir = null;
+            }
+          };
+
+          canvas.addEventListener('pointerup', endStick);
+          canvas.addEventListener('pointercancel', endStick);
+        }
+      }
+
+      function render() {
+        if (!ctx) return;
+        curBallX += (targetBallX - curBallX) * 0.36;
+        curBallY += (targetBallY - curBallY) * 0.36;
+        curCover += (targetCover - curCover) * 0.36;
+
+        const isMoving = Math.abs(curBallX - 32) > 0.5 || Math.abs(curBallY - 18) > 0.5;
+
+        ctx.clearRect(0, 0, 64, 64);
+        drawBase(isMoving);
+        drawRubberBoot(curCover);
+        drawMetalShaft(curBallX, curBallY, curCover);
+        drawRedBall(curBallX, curBallY);
+      }
+
+      function init() {
+        syncVisualAndAudioState();
+        bindEvents();
+        render();
+      }
+
+      return { init, render, resetAll };
+    })();
+
+    /**
+     * =========================================================================
+     * 9. VÒNG LẶP CHÍNH (60 FPS GAME LOOP) & KHỞI TẠO
+     * =========================================================================
+     */
     function gameLoop(timestamp) {
       const deltaTime = timestamp - lastFrameTime;
       lastFrameTime = timestamp;
 
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+
+      if (fireworksBgCtx && w > 0 && h > 0) {
+        fireworksBgCtx.clearRect(0, 0, w, h);
+        JdmFireworkSystem.renderFireworksLayer(fireworksBgCtx, w, h, {
+          allowAutoLaunch: titleState !== 'playing'
+        });
+      }
+
+      if (gameJdmCtx && w > 0 && h > 0) {
+        gameJdmCtx.clearRect(0, 0, w, h);
+        JdmFireworkSystem.renderCarLayer(gameJdmCtx, w, h, {
+          isInGame: titleState === 'playing'
+        });
+      }
+
       if (titleState !== 'playing') {
         renderBgCanvas();
-      } else if (currentMode === 'blast' && blastGame) {
-        blastGame.render();
-      } else if (currentMode === 'tetris' && tetrisGame) {
-        tetrisGame.update(deltaTime);
-        tetrisGame.render();
+      } else {
+        if (currentMode === 'blast' && blastGame) {
+          blastGame.render();
+        } else if (currentMode === 'tetris' && tetrisGame) {
+          tetrisGame.update(deltaTime);
+          tetrisGame.render();
+          ArcadeJoystickController.render();
+        }
       }
 
       requestAnimationFrame(gameLoop);
@@ -3712,12 +4986,14 @@
 
     window.onload = function () {
       PlayerProfileManager.init();
+      JdmFireworkSystem.updateToggleBtn();
       resizeBgCanvas();
       updateScoreHeaders();
       renderPlayerProfileUI();
       blastGame = new BlockBlastGame();
       tetrisGame = new TetrisGame();
       tetrisGame.setPaused(true);
+      ArcadeJoystickController.init();
 
       requestAnimationFrame(gameLoop);
     };
